@@ -14,7 +14,11 @@ def session():
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
     with Session(engine) as s:
-        s.add(RSSFeed(name="t", url="https://example.com/f.xml", category="announcements", enabled=True))
+        s.add(
+            RSSFeed(
+                name="t", url="https://example.com/f.xml", category="announcements", enabled=True
+            )
+        )
         s.commit()
         yield s
 

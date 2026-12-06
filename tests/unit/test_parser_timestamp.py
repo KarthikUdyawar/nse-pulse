@@ -1,6 +1,6 @@
 # tests/unit/test_parser_timestamp.py
-from datetime import UTC, datetime
 import time
+from datetime import UTC, datetime
 
 from app.collectors.parser import normalize_timestamp
 
