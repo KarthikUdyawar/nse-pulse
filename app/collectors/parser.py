@@ -19,7 +19,7 @@ def normalize_timestamp(entry: dict[str, Any]) -> datetime | None:
         parsed = entry.get(key)
         if parsed:
             try:
-                return datetime(*parsed[:6], tzinfo=UTC)
+                return datetime(*parsed[:6]).replace(tzinfo=UTC)
             except Exception:
                 pass
     for key in ("published", "updated"):
