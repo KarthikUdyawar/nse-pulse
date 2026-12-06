@@ -259,8 +259,8 @@ class InsightService:
             data = self.ollama.generate_briefing(text)
             briefing = DailyBriefing(
                 briefing_date=target,
-                summary=data.get("summary", ""),
-                key_developments=data.get("key_developments", []),
+                summary=data.summary,
+                key_developments=data.key_developments,
                 model_name=self.ollama.model,
             )
             self.session.add(briefing)

@@ -32,7 +32,7 @@ test:
 	uv run pytest -q
 
 lint:
-	uv run ruff check app tests scripts
+	uv run ruff check --fix app tests scripts
 
 typecheck:
 	uv run mypy app

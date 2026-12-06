@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any
 
 import httpx
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from app.ai.prompts import BRIEFING_PROMPT, SUMMARY_PROMPT
+from app.ai.schemas import BriefingOutput, OllamaResponse
 from app.core.config import get_settings
 from app.schemas.schemas import AIInsightOutput
 
@@ -42,8 +42,7 @@ class OllamaClient:
         with httpx.Client(timeout=self.timeout) as client:
             resp = client.post(f"{self.base_url}/api/generate", json=payload)
             resp.raise_for_status()
-            data = resp.json()
-            return data.get("response", "")
+            return OllamaResponse.model_validate(resp.json()).response
 
     @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=10))
     def analyze_article(self, title: str, description: str) -> AIInsightOutput:
@@ -58,7 +57,7 @@ class OllamaClient:
         data = json.loads(raw)
         return AIInsightOutput.model_validate(data)
 
-    def generate_briefing(self, announcements_text: str) -> dict[str, Any]:
+    def generate_briefing(self, announcements_text: str) -> BriefingOutput:
         prompt = BRIEFING_PROMPT.format(announcements=announcements_text)
         raw = self._generate(prompt)
         raw = raw.strip()
@@ -66,4 +65,4 @@ class OllamaClient:
             raw = raw.split("```")[1]
             if raw.startswith("json"):
                 raw = raw[4:]
-        return json.loads(raw)
+        return BriefingOutput.model_validate(json.loads(raw))
