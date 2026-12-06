@@ -62,3 +62,20 @@ def test_sub_second_stored_article_later_in_day_is_duplicate(session: Session) -
     svc = NewsService(session)
     incoming = datetime(2026, 12, 5, 23, 59, 59, 100000, tzinfo=UTC)
     assert svc.is_duplicate(None, "https://x/2", "Board Meeting Intimation", incoming)
+
+
+def test_same_guid_is_duplicate_even_with_different_title_and_link(session: Session) -> None:
+    feed = session.query(RSSFeed).first()
+    session.add(
+        NewsArticle(
+            feed_id=feed.id,
+            guid="guid-123",
+            title="Original title",
+            link="https://x/1",
+            published_at=datetime(2026, 12, 5, 10, 0, 0, tzinfo=UTC),
+            processing_status="pending",
+        )
+    )
+    session.commit()
+    svc = NewsService(session)
+    assert svc.is_duplicate("guid-123", "https://x/other", "Different title", None)

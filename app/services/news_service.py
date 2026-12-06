@@ -23,9 +23,8 @@ class NewsService:
     def is_duplicate(
         self, guid: str | None, link: str, title: str, published_at: datetime | None
     ) -> bool:
-        if guid:
-            if self.session.query(NewsArticle).filter_by(guid=guid).first():
-                return True
+        if guid and self.session.query(NewsArticle).filter_by(guid=guid).first():
+            return True
         canonical = canonicalize_url(link)
         if self.session.query(NewsArticle).filter_by(link=canonical).first():
             return True
