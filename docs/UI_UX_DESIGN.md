@@ -18,14 +18,14 @@ Status: **Proposed.** No dashboard pages are built yet (`app/dashboard/pages/` i
 
 ## Visual language
 
-| Element | Rule |
-|---|---|
-| Sentiment | Positive, negative, neutral, uncertain. Use text labels plus an icon. Do not rely on color alone. |
-| Color | Reserve red and green for sentiment only. Never use them for price direction. |
-| Category | Text label only. Same category, same label everywhere. |
-| Symbols | NSE symbol in monospace. Company name next to it. |
-| Timestamps | Show in IST (user timezone is Asia/Kolkata), stored in UTC. Include the zone in the label. |
-| Empty states | Say why it's empty and what to do next. |
+| Element      | Rule                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------- |
+| Sentiment    | Positive, negative, neutral, uncertain. Use text labels plus an icon. Do not rely on color alone. |
+| Color        | Reserve red and green for sentiment only. Never use them for price direction.                     |
+| Category     | Text label only. Same category, same label everywhere.                                            |
+| Symbols      | NSE symbol in monospace. Company name next to it.                                                 |
+| Timestamps   | Show in IST (user timezone is Asia/Kolkata), stored in UTC. Include the zone in the label.        |
+| Empty states | Say why it's empty and what to do next.                                                           |
 
 ## Shared components (planned)
 
@@ -38,14 +38,14 @@ Status: **Proposed.** No dashboard pages are built yet (`app/dashboard/pages/` i
 
 Per PRD FR-10. Each page lists its primary question so the layout serves one purpose.
 
-| Page | Question it answers | Key elements |
-|---|---|---|
-| 1. Market Overview | What happened today? | Counts by sentiment, top companies, latest announcements, latest briefing |
-| 2. News Explorer | Find a specific announcement | Filter bar, paginated list, original link |
-| 3. Company Intelligence | What is the history for this company? | Header (name, symbol, sector), announcements, sentiment and category mix, recent AI summaries |
-| 4. Sector Intelligence | Where is activity concentrated? | Count and sentiment by sector, top companies per sector |
-| 5. Corporate Actions | What corporate actions are pending? | Dividends, splits, bonuses, buybacks, board meetings, results |
-| 6. System Monitoring | Is collection working? | Feed status, last fetch, duration, counts, failures, pending and failed AI work, Ollama status |
+| Page                    | Question it answers                   | Key elements                                                                                   |
+| ----------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 1. Market Overview      | What happened today?                  | Counts by sentiment, top companies, latest announcements, latest briefing                      |
+| 2. News Explorer        | Find a specific announcement          | Filter bar, paginated list, original link                                                      |
+| 3. Company Intelligence | What is the history for this company? | Header (name, symbol, sector), announcements, sentiment and category mix, recent AI summaries  |
+| 4. Sector Intelligence  | Where is activity concentrated?       | Count and sentiment by sector, top companies per sector                                        |
+| 5. Corporate Actions    | What corporate actions are pending?   | Dividends, splits, bonuses, buybacks, board meetings, results                                  |
+| 6. System Monitoring    | Is collection working?                | Feed status, last fetch, duration, counts, failures, pending and failed AI work, Ollama status |
 
 ## Accessibility
 

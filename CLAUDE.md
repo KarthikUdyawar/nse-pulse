@@ -24,7 +24,7 @@ make typecheck      # mypy app
 - `app/ai/`: Ollama client, prompts, output schemas.
 - `app/workers/`: long-running processes.
 - `app/models/`: SQLAlchemy models. `app/schemas/`: Pydantic API schemas.
-- `docs/`: PRD, tech rules, TODO. Architecture is in `docs/ARCHITECTURE.md`.
+- `docs/`: PRD, TODO, ROADMAP, DECISIONS, UI_UX_DESIGN, USER_FLOW. Architecture is in `docs/ARCHITECTURE.md`.
 
 ## Rules
 

@@ -20,6 +20,7 @@ flowchart TD
 ```
 
 Steps:
+
 1. Install dependencies and seed companies and default feeds.
 2. Start the API, RSS worker, and dashboard. Start the AI worker only if Ollama is running.
 3. Wait one poll interval (default 15 min) for the first announcements.

@@ -4,12 +4,12 @@ Describes the code at commit `cdd50b5`. Items marked **unverified** have not bee
 
 ## Processes
 
-| Process | Entry point | What it does |
-|---|---|---|
-| API | `app/main.py` (FastAPI, port 8000) | Serves REST endpoints. Health and system routes live in `app/api/routes/`. |
-| RSS worker | `app/workers/rss_worker.py` | Runs one collection cycle at start, then every `RSS_FETCH_INTERVAL_MINUTES` (APScheduler, `max_instances=1`, `coalesce=True`). |
-| AI worker | `app/workers/ai_worker.py` | Loops forever: processes `AI_BATCH_SIZE` pending articles, sleeps 30s. When nothing is pending, tries the daily briefing. |
-| Dashboard | `app/dashboard/app.py` (Streamlit, port 8501) | **Not covered in this document.** |
+| Process    | Entry point                                   | What it does                                                                                                                   |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| API        | `app/main.py` (FastAPI, port 8000)            | Serves REST endpoints. Health and system routes live in `app/api/routes/`.                                                     |
+| RSS worker | `app/workers/rss_worker.py`                   | Runs one collection cycle at start, then every `RSS_FETCH_INTERVAL_MINUTES` (APScheduler, `max_instances=1`, `coalesce=True`). |
+| AI worker  | `app/workers/ai_worker.py`                    | Loops forever: processes `AI_BATCH_SIZE` pending articles, sleeps 30s. When nothing is pending, tries the daily briefing.      |
+| Dashboard  | `app/dashboard/app.py` (Streamlit, port 8501) | **Not covered in this document.**                                                                                              |
 
 All processes share one SQLite file, `data/nse_pulse.db`. Compose mounts `./data` into each container.
 
@@ -29,13 +29,13 @@ flowchart LR
     I --> J[FetchLog + RSSFeed status updated, commit]
 ```
 
-| Module | Responsibility |
-|---|---|
-| `app/collectors/feed_registry.py` | Default feed list (`DEFAULT_FEEDS`). URLs are **unverified** against NSE terms. |
-| `app/collectors/rss_client.py` | HTTP fetch with timeouts, conditional GET, and up to 3 attempts on network errors. Reads the full body, then truncates to 10 MB. |
-| `app/collectors/parser.py` | Parses RSS/Atom with feedparser. Converts timestamps to UTC. |
-| `app/collectors/normalizer.py` | `canonicalize_url` and `normalize_title` for duplicate checks. |
-| `app/services/news_service.py` | Orchestrates collection, dedupe, persistence, and logging. |
+| Module                            | Responsibility                                                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `app/collectors/feed_registry.py` | Default feed list (`DEFAULT_FEEDS`). URLs are **unverified** against NSE terms.                                                  |
+| `app/collectors/rss_client.py`    | HTTP fetch with timeouts, conditional GET, and up to 3 attempts on network errors. Reads the full body, then truncates to 10 MB. |
+| `app/collectors/parser.py`        | Parses RSS/Atom with feedparser. Converts timestamps to UTC.                                                                     |
+| `app/collectors/normalizer.py`    | `canonicalize_url` and `normalize_title` for duplicate checks.                                                                   |
+| `app/services/news_service.py`    | Orchestrates collection, dedupe, persistence, and logging.                                                                       |
 
 Failure isolation: `fetch_feed` catches its own exceptions and records them on the `FetchLog` and `RSSFeed`. `fetch_all_enabled` also wraps each feed in a try.
 
@@ -54,15 +54,15 @@ flowchart LR
     I --> J[OllamaClient.generate_briefing]
 ```
 
-| Module | Responsibility |
-|---|---|
-| `app/services/classification_service.py` | Rule-based category (`classify`, regex table). |
-| `app/services/sentiment_service.py` | Rule-based sentiment (`rule_sentiment`). |
-| `app/services/company_service.py` | Matches articles to companies (`identify`, `link_entities`). Called from `process_article`. |
-| `app/ai/ollama_client.py` | Calls the local Ollama HTTP API. `is_available`, `analyze_article`, `generate_briefing`. |
-| `app/ai/prompts.py` | Prompt templates. |
-| `app/ai/schemas.py` | Pydantic schema for model output. |
-| `app/services/insight_service.py` | Claims pending articles, runs analysis, builds overview, trends, and briefings. |
+| Module                                   | Responsibility                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `app/services/classification_service.py` | Rule-based category (`classify`, regex table).                                              |
+| `app/services/sentiment_service.py`      | Rule-based sentiment (`rule_sentiment`).                                                    |
+| `app/services/company_service.py`        | Matches articles to companies (`identify`, `link_entities`). Called from `process_article`. |
+| `app/ai/ollama_client.py`                | Calls the local Ollama HTTP API. `is_available`, `analyze_article`, `generate_briefing`.    |
+| `app/ai/prompts.py`                      | Prompt templates.                                                                           |
+| `app/ai/schemas.py`                      | Pydantic schema for model output.                                                           |
+| `app/services/insight_service.py`        | Claims pending articles, runs analysis, builds overview, trends, and briefings.             |
 
 **Claim atomicity:** `claim_pending` sets rows to `processing` and commits. `with_for_update(skip_locked=True)` is ignored by SQLite, so the claim is not atomic across processes. See Known gaps.
 

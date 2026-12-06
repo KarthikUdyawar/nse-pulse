@@ -1,4 +1,4 @@
-.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down
+.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down format-md format-md-check
 
 install:
 	uv sync
@@ -42,3 +42,10 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+# Markdown formatting (requires Node.js for npx)
+format-md:
+	npx --yes prettier@3 --write "**/*.md" --prose-wrap preserve
+
+format-md-check:
+	npx --yes prettier@3 --check "**/*.md" --prose-wrap preserve
