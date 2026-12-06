@@ -80,20 +80,20 @@ class NewsService:
 
             for entry in entries:
                 data = extract_entry(entry)
-                if not data["title"] or not data["link"]:
+                if not data.title or not data.link:
                     continue
                 if self.is_duplicate(
-                    data["guid"], data["link"], data["title"], data["published_at"]
+                    data.guid, data.link, data.title, data.published_at
                 ):
                     duplicates += 1
                     continue
                 article = NewsArticle(
                     feed_id=feed.id,
-                    guid=data["guid"],
-                    title=data["title"],
-                    description=data["description"],
-                    link=canonicalize_url(data["link"]),
-                    published_at=data["published_at"],
+                    guid=data.guid,
+                    title=data.title,
+                    description=data.description,
+                    link=canonicalize_url(data.link),
+                    published_at=data.published_at,
                     first_seen_at=datetime.now(UTC),
                     processing_status="pending",
                 )

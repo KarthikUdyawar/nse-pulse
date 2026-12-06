@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Any
 
 import feedparser
+
+
+@dataclass(frozen=True)
+class ArticleEntry:
+    guid: str | None
+    title: str
+    description: str | None
+    link: str
+    published_at: datetime | None
 
 
 def parse_feed(content: str | bytes) -> feedparser.FeedParserDict:
     return feedparser.parse(content)
 
 
-def normalize_timestamp(entry: dict[str, Any]) -> datetime | None:
+def normalize_timestamp(entry: feedparser.FeedParserDict) -> datetime | None:
     """Extract and normalize published/updated timestamp to UTC."""
     for key in ("published_parsed", "updated_parsed"):
         parsed = entry.get(key)
@@ -35,17 +44,17 @@ def normalize_timestamp(entry: dict[str, Any]) -> datetime | None:
     return None
 
 
-def extract_entry(entry: dict[str, Any]) -> dict[str, Any]:
+def extract_entry(entry: feedparser.FeedParserDict) -> ArticleEntry:
     """Normalize a single RSS entry."""
     guid = entry.get("id") or entry.get("guid") or entry.get("link")
     title = (entry.get("title") or "").strip()
     description = entry.get("summary") or entry.get("description") or ""
     link = entry.get("link") or ""
     published = normalize_timestamp(entry)
-    return {
-        "guid": str(guid) if guid else None,
-        "title": title,
-        "description": description.strip() if description else None,
-        "link": link,
-        "published_at": published,
-    }
+    return ArticleEntry(
+        guid=str(guid) if guid else None,
+        title=title,
+        description=description.strip() if description else None,
+        link=link,
+        published_at=published,
+    )
