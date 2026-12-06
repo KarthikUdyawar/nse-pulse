@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+Guidance for working in this repo. Keep it short and accurate.
+
+## Commands
+
+```bash
+make install        # uv sync + dev extras
+make seed           # seed companies and default feeds
+make api            # FastAPI on :8000
+make worker-rss     # RSS collector
+make worker-ai      # AI worker (needs Ollama)
+make dashboard      # Streamlit on :8501
+make test           # pytest
+make lint           # ruff check app tests scripts
+make typecheck      # mypy app
+```
+
+## Layout
+
+- `app/api/`: FastAPI routes. Keep business logic out of routes.
+- `app/collectors/`: RSS fetch, parse, normalize.
+- `app/services/`: business logic (news, insights, classification, sentiment, companies).
+- `app/ai/`: Ollama client, prompts, output schemas.
+- `app/workers/`: long-running processes.
+- `app/models/`: SQLAlchemy models. `app/schemas/`: Pydantic API schemas.
+- `docs/`: PRD, tech rules, TODO. Architecture is in `docs/ARCHITECTURE.md`.
+
+## Rules
+
+- Timestamps are UTC. Use `datetime.now(UTC)`.
+- Validate all AI output with Pydantic.
+- No buy/sell recommendations in any output.
+- No external paid AI APIs.
+- Never commit `.env`, `data/*.db`, or `backup/`.
+- Tests never call live NSE feeds. Use `tests/fixtures/`.
+
+## Status
+
+Tests: 12 passing. Lint: 2 known issues (see `docs/ARCHITECTURE.md`, Known gaps).
