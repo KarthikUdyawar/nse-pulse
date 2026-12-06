@@ -1,0 +1,151 @@
+# NSE Pulse: Decision Log
+
+Each entry records one decision: what was chosen, why, and what it costs. Entries marked **Source** trace to the PRD or tech rules. Entries marked **Sprint** were made during the current sprint.
+
+Status values: `Accepted`, `Deferred`, `Superseded`.
+
+---
+
+## D-001: Python 3.12 with uv
+- **Status:** Accepted
+- **Source:** PRD §4, `.python-version`, `pyproject.toml`
+- **Decision:** Python 3.12+ and uv for dependency management and locking.
+- **Consequence:** `uv.lock` is committed. Lockfile changes must be reviewed.
+
+## D-002: SQLite as the only datastore
+- **Status:** Accepted
+- **Source:** PRD §4.1, §18.9
+- **Decision:** SQLite via SQLAlchemy 2.x. No Postgres, Redis, or message broker.
+- **Consequence:** Multiple processes share one file. WAL mode is needed and not yet enabled (TODO). Claim atomicity across processes is weaker (see D-010).
+
+## D-003: No RabbitMQ, Redis, or Celery
+- **Status:** Accepted
+- **Source:** PRD §8
+- **Decision:** Job state lives in SQLite. Workers poll the database.
+- **Consequence:** Simpler infrastructure. Polling latency is set by worker intervals (15 min for RSS, 30 s for AI).
+
+## D-004: Separate worker processes
+- **Status:** Accepted
+- **Source:** PRD §4.1, §8; `compose.yaml`
+- **Decision:** RSS collection, AI processing, API, and dashboard run as separate processes.
+- **Consequence:** A failure in one does not stop the others (PRD §9.1). Each shares the database file, which ties back to D-002.
+
+## D-005: APScheduler for the RSS interval
+- **Status:** Accepted
+- **Source:** PRD §4; `rss_worker.py`
+- **Decision:** `BlockingScheduler` with `max_instances=1` and `coalesce=True`.
+- **Consequence:** Overlapping collection cycles are prevented (PRD FR-02).
+
+## D-006: Local Ollama only, no paid AI APIs
+- **Status:** Accepted
+- **Source:** PRD §2.2, §9.3; tech rule 6
+- **Decision:** AI runs through a local Ollama HTTP API. No external AI keys.
+- **Consequence:** Output quality depends on the local model. Ollama must not be exposed publicly.
+
+## D-007: Rules first, AI second
+- **Status:** Accepted
+- **Source:** PRD FR-05, §4.1; tech rule 1
+- **Decision:** Deterministic keyword rules classify and score sentiment. Ollama is used only where rules are insufficient.
+- **Consequence:** Collection never waits on AI. The rule tables in `classification_service.py` and `sentiment_service.py` are the first place to tune.
+
+## D-008: Collection independent of AI
+- **Status:** Accepted
+- **Source:** PRD §7 (FR-07), §9.1, §18.5; tech rule 7
+- **Decision:** An Ollama failure must not stop RSS collection.
+- **Consequence:** Articles wait in `pending` until AI is available.
+
+## D-009: Duplicate detection priority
+- **Status:** Accepted
+- **Source:** PRD FR-03
+- **Decision:** Check RSS GUID first, then canonical URL, then normalized title plus publication day.
+- **Consequence:** The title fallback is the costliest check (full-day scan). Boundary bug is being fixed in sprint item 3.
+
+## D-010: Atomic job claiming
+- **Status:** Accepted in the PRD, **not met in code**
+- **Source:** PRD §8
+- **Decision:** Workers claim pending articles atomically so two workers never process the same article.
+- **Consequence:** `with_for_update(skip_locked=True)` is ignored by SQLite, so this is not met across processes. It is safe only with one AI worker. Tracked in TODO and ARCHITECTURE.md.
+
+## D-011: Timestamps stored in UTC
+- **Status:** Accepted
+- **Source:** PRD §6; tech rule 5
+- **Decision:** All stored timestamps are UTC. Local display is a dashboard concern.
+- **Consequence:** Use `datetime.now(UTC)`. Dedupe day boundaries are UTC days.
+
+## D-012: Pydantic validation on all AI output
+- **Status:** Accepted
+- **Source:** PRD FR-07, §18.4; tech rule 3
+- **Decision:** Every model response is parsed into a Pydantic schema before it is stored.
+- **Consequence:** Invalid output is retried, then rejected. It is never stored raw.
+
+## D-013: No buy/sell or price predictions
+- **Status:** Accepted
+- **Source:** PRD §2.2, §18.8; tech rule 8
+- **Decision:** Output is research-only. No recommendations or price calls.
+- **Consequence:** Prompt rules and the `market_relevance` field must stay free of advice.
+
+## D-014: Docs before features (this sprint)
+- **Status:** Accepted
+- **Source:** Sprint 1 planning
+- **Decision:** `CLAUDE.md`, `ARCHITECTURE.md`, `ROADMAP.md`, and this file are written before new feature work.
+- **Consequence:** Docs describe code that was read, not assumed. Gaps are recorded rather than hidden.
+
+## D-015: Test first, with mocked HTTP
+- **Status:** Accepted
+- **Source:** PRD §10; tech rule 10
+- **Decision:** Every change starts with a failing test. Tests never call live NSE feeds.
+- **Consequence:** Fixtures live in `tests/fixtures/`. Sprint 1 tests run in under a second.
+
+## D-016: Lint and type rules
+- **Status:** Accepted
+- **Source:** `pyproject.toml`; PRD §14.19
+- **Decision:** Ruff with `E, F, I, UP, B, SIM` and mypy `--strict`.
+- **Consequence:** Mypy is green only for `services` and `collectors` in this sprint. Dashboard and `api/routes` are excluded for now (see D-021).
+
+## D-017: Preserve AI prompt text byte-for-byte during formatting
+- **Status:** Accepted
+- **Source:** Sprint 1, after a formatter change altered prompt whitespace
+- **Decision:** `app/ai/prompts.py` is not reformatted. Its E501 is suppressed with a per-file ignore. The file must stay identical to its committed version unless the prompt is changed on purpose.
+- **Consequence:** Prompt changes are reviewed as text changes, never as formatting.
+
+## D-018: Parser timestamp construction
+- **Status:** Accepted
+- **Source:** Sprint 1, mypy error at `parser.py`
+- **Decision:** Build the datetime with `datetime(*parsed[:6]).replace(tzinfo=UTC)`, not with `tzinfo=` alongside star-args.
+- **Consequence:** Same runtime value, accepted by mypy. Covered by `test_parser_timestamp.py`.
+
+## D-019: Per-file lint ignores instead of code changes
+- **Status:** Accepted
+- **Source:** Sprint 1
+- **Decision:** `B008` is ignored in `app/api/routes/*.py` (standard FastAPI `Depends`). `E501` is ignored in `app/ai/prompts.py` (D-017).
+- **Consequence:** These ignores are visible in `pyproject.toml`. Revisit if the rules change.
+
+## D-020: Explicit schema exports
+- **Status:** Accepted
+- **Source:** Sprint 1, `F403`
+- **Decision:** `app/schemas/__init__.py` lists its exports explicitly, with `__all__`.
+- **Consequence:** New schemas must be added to that list to be importable from the package.
+
+## D-021: Strict mypy scope narrowed for now
+- **Status:** Deferred
+- **Source:** Sprint 1 decision (Q1)
+- **Decision:** Strict mypy covers `services` and `collectors`. `dashboard` and `api/routes` are excluded, with a TODO.
+- **Consequence:** Those modules can regress on types until their sprint. Revisit when the dashboard is built.
+
+## D-022: Known lint rules deferred to their tasks
+- **Status:** Deferred
+- **Source:** Sprint 1
+- **Decision:** `SIM102` in `news_service.py` is fixed by hand in item 3 (dedupe), with tests. `B023` in `insight_service.py` is fixed in the insights sprint, with a test.
+- **Consequence:** Two per-file ignores remain until those fixes land. Remove them when they do.
+
+## D-023: SSRF guard deferred
+- **Status:** Deferred
+- **Source:** PRD §9.3
+- **Decision:** Feed URL validation is not built this sprint. It is required before `POST /feeds`.
+- **Consequence:** Feed URLs are trusted until then. Currently they come only from `DEFAULT_FEEDS`.
+
+## D-024: Repo state
+- **Status:** Accepted
+- **Source:** Sprint 1
+- **Decision:** `.env`, `data/*.db`, and `backup/` are gitignored. `uv.lock` is committed. Commits carry no AI attribution lines unless the owner asks for them.
+- **Consequence:** `git ls-files` must show only `.env.example` among env files before the first push.
