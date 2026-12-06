@@ -58,13 +58,13 @@ flowchart LR
 |---|---|
 | `app/services/classification_service.py` | Rule-based category (`classify`, regex table). |
 | `app/services/sentiment_service.py` | Rule-based sentiment (`rule_sentiment`). |
-| `app/services/company_service.py` | Matches articles to companies (`identify`, `link_entities`). **Caller is unverified.** |
+| `app/services/company_service.py` | Matches articles to companies (`identify`, `link_entities`). Called from `process_article`. |
 | `app/ai/ollama_client.py` | Calls the local Ollama HTTP API. `is_available`, `analyze_article`, `generate_briefing`. |
 | `app/ai/prompts.py` | Prompt templates. |
 | `app/ai/schemas.py` | Pydantic schema for model output. |
 | `app/services/insight_service.py` | Claims pending articles, runs analysis, builds overview, trends, and briefings. |
 
-**Unverified:** whether `claim_pending` claims atomically (PRD §8 requires it), and where `link_entities` is called from.
+**Claim atomicity:** `claim_pending` sets rows to `processing` and commits. `with_for_update(skip_locked=True)` is ignored by SQLite, so the claim is not atomic across processes. See Known gaps.
 
 ## Data model
 
@@ -85,5 +85,7 @@ Tables in `app/models/models.py`:
 - **CORS:** `app/main.py` allows all origins. Review before exposing the API beyond localhost.
 - **SSRF:** feed URLs are not validated. PRD §9.3 requires blocking private and internal addresses. Needed once `POST /feeds` exists.
 - **SQLite concurrency:** WAL mode is not enabled. Three writers share one file.
+- **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
+- **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.
 - **Feed URLs:** placeholder until verified against NSE terms.
-- **Ollama:** when unavailable, the AI worker logs and retries; collection is independent of it.
+- **Ollama:** the AI worker catches cycle errors and logs them. Retry and availability handling are unverified. Collection is a separate process, so it does not depend on Ollama.
