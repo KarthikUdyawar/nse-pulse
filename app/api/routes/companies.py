@@ -1,20 +1,29 @@
+from collections import Counter
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import get_db
 from app.models import ArticleEntity, Company, NewsArticle
-from app.schemas.schemas import CompanyOut
+from app.schemas.schemas import (
+    CategoryCount,
+    CompanyArticle,
+    CompanyDetail,
+    CompanyOut,
+    SentimentCounts,
+)
 
 router = APIRouter()
 
 
 @router.get("", response_model=list[CompanyOut])
-def list_companies(db: Session = Depends(get_db)) -> list:
+def list_companies(db: Session = Depends(get_db)) -> list[Company]:
     return db.query(Company).order_by(Company.symbol).all()
 
 
-@router.get("/{symbol}")
-def company_intelligence(symbol: str, db: Session = Depends(get_db)) -> dict:
+@router.get("/{symbol}", response_model=CompanyDetail)
+def company_intelligence(symbol: str, db: Session = Depends(get_db)) -> CompanyDetail:
     company = db.query(Company).filter_by(symbol=symbol.upper()).first()
     if not company:
         raise HTTPException(404, "Company not found")
@@ -25,34 +34,39 @@ def company_intelligence(symbol: str, db: Session = Depends(get_db)) -> dict:
         .filter_by(company_id=company.id)
         .all()
     )
-    articles = []
-    sent_dist: dict[str, int] = {}
-    cat_dist: dict[str, int] = {}
+    articles: list[CompanyArticle] = []
     for e in entities:
         a = e.article
         insight = a.insight
         articles.append(
-            {
-                "id": a.id,
-                "title": a.title,
-                "published_at": a.published_at,
-                "link": a.link,
-                "category": insight.category if insight else None,
-                "sentiment": insight.sentiment if insight else None,
-                "summary": insight.summary if insight else None,
-            }
+            CompanyArticle(
+                id=a.id,
+                title=a.title,
+                published_at=a.published_at,
+                link=a.link,
+                category=insight.category if insight else None,
+                sentiment=insight.sentiment if insight else None,
+                summary=insight.summary if insight else None,
+            )
         )
-        if insight and insight.sentiment:
-            sent_dist[insight.sentiment] = sent_dist.get(insight.sentiment, 0) + 1
-        if insight and insight.category:
-            cat_dist[insight.category] = cat_dist.get(insight.category, 0) + 1
 
-    articles.sort(key=lambda x: x["published_at"] or "", reverse=True)
+    insights = [e.article.insight for e in entities if e.article.insight is not None]
+    sentiments = [i.sentiment for i in insights if i.sentiment]
+    categories = Counter(i.category for i in insights if i.category)
 
-    return {
-        "company": CompanyOut.model_validate(company),
-        "announcement_count": len(articles),
-        "sentiment_distribution": sent_dist,
-        "category_distribution": cat_dist,
-        "articles": articles[:50],
-    }
+    articles.sort(key=lambda x: x.published_at or datetime.min.replace(tzinfo=UTC), reverse=True)
+
+    return CompanyDetail(
+        company=CompanyOut.model_validate(company),
+        announcement_count=len(articles),
+        sentiment_distribution=SentimentCounts(
+            positive=sentiments.count("positive"),
+            negative=sentiments.count("negative"),
+            neutral=sentiments.count("neutral"),
+            uncertain=sentiments.count("uncertain"),
+        ),
+        category_distribution=[
+            CategoryCount(category=k, count=v) for k, v in categories.most_common()
+        ],
+        articles=articles[:50],
+    )

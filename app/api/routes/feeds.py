@@ -3,14 +3,14 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.models import RSSFeed
-from app.schemas.schemas import FeedCreate, FeedOut, FeedUpdate
+from app.schemas.schemas import FeedCreate, FeedOut, FeedUpdate, FetchResultOut
 from app.services.news_service import NewsService
 
 router = APIRouter()
 
 
 @router.get("", response_model=list[FeedOut])
-def list_feeds(db: Session = Depends(get_db)) -> list:
+def list_feeds(db: Session = Depends(get_db)) -> list[RSSFeed]:
     return db.query(RSSFeed).all()
 
 
@@ -38,17 +38,17 @@ def update_feed(feed_id: int, payload: FeedUpdate, db: Session = Depends(get_db)
     return feed
 
 
-@router.post("/{feed_id}/fetch")
-def manual_fetch(feed_id: int, db: Session = Depends(get_db)) -> dict:
+@router.post("/{feed_id}/fetch", response_model=FetchResultOut)
+def manual_fetch(feed_id: int, db: Session = Depends(get_db)) -> FetchResultOut:
     feed = db.get(RSSFeed, feed_id)
     if not feed:
         raise HTTPException(404, "Feed not found")
     svc = NewsService(db)
     log = svc.fetch_feed(feed)
-    return {
-        "status": log.status,
-        "articles_found": log.articles_found,
-        "articles_inserted": log.articles_inserted,
-        "duplicates": log.duplicates,
-        "error": log.error_message,
-    }
+    return FetchResultOut(
+        status=log.status,
+        articles_found=log.articles_found,
+        articles_inserted=log.articles_inserted,
+        duplicates=log.duplicates,
+        error=log.error_message,
+    )

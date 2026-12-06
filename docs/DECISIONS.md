@@ -175,6 +175,7 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 - **Consequence:** `git ls-files` must show only `.env.example` among env files before the first push.
 
 ## D-025: No `dict` or `Any` in app code
+
 - **Status:** Accepted
 - **Source:** Owner decision, Sprint 1
 - **Decision:** Data crossing a module boundary uses a Pydantic model (API and AI output) or a dataclass (internal). `dict[...]` and `Any` are not used in `app/`. JSON database columns are typed as `list[str]` or a model.

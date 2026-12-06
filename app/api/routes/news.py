@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import get_db
 from app.models import ArticleEntity, ArticleInsight, NewsArticle
-from app.schemas.schemas import ArticleDetail, ArticleOut
+from app.schemas.schemas import ArticleDetail, ArticleOut, CompanyRef
 
 router = APIRouter()
 
@@ -17,7 +17,7 @@ def search_news(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-) -> list:
+) -> list[ArticleOut]:
     query = db.query(NewsArticle).options(joinedload(NewsArticle.insight))
     if q:
         query = query.filter(NewsArticle.title.ilike(f"%{q}%"))
@@ -39,7 +39,7 @@ def search_news(
         .limit(limit)
         .all()
     )
-    result = []
+    result: list[ArticleOut] = []
     for a in articles:
         out = ArticleOut.model_validate(a)
         if a.insight:
@@ -71,7 +71,7 @@ def get_article(article_id: int, db: Session = Depends(get_db)) -> ArticleDetail
         out.key_points = article.insight.key_points
         out.market_relevance = article.insight.market_relevance
     out.companies = [
-        {"symbol": e.company.symbol, "name": e.company.name, "confidence": e.confidence}
+        CompanyRef(symbol=e.company.symbol, name=e.company.name, confidence=e.confidence)
         for e in article.entities
     ]
     return out

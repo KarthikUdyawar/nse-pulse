@@ -1,7 +1,6 @@
 """Pydantic schemas for API and AI validation."""
 
 from datetime import date, datetime
-from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -53,10 +52,16 @@ class ArticleOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class CompanyRef(BaseModel):
+    symbol: str
+    name: str
+    confidence: float
+
+
 class ArticleDetail(ArticleOut):
     key_points: list[str] | None = None
     market_relevance: str | None = None
-    companies: list[dict[str, Any]] = []
+    companies: list[CompanyRef] = []
 
 
 # --- Company ---
@@ -70,6 +75,54 @@ class CompanyOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class SentimentCounts(BaseModel):
+    positive: int = 0
+    negative: int = 0
+    neutral: int = 0
+    uncertain: int = 0
+
+
+class CategoryCount(BaseModel):
+    category: str
+    count: int
+
+
+class MentionedCompany(BaseModel):
+    symbol: str
+    name: str
+    count: int
+
+
+class CompanyArticle(BaseModel):
+    id: int
+    title: str
+    published_at: datetime | None = None
+    link: str
+    category: str | None = None
+    sentiment: str | None = None
+    summary: str | None = None
+
+
+class CompanyDetail(BaseModel):
+    company: CompanyOut
+    announcement_count: int
+    sentiment_distribution: SentimentCounts
+    category_distribution: list[CategoryCount]
+    articles: list[CompanyArticle]
+
+
+class FetchResultOut(BaseModel):
+    status: str
+    articles_found: int
+    articles_inserted: int
+    duplicates: int
+    error: str | None = None
+
+
+class ProcessResultOut(BaseModel):
+    processed: int
+
+
 # --- Insights ---
 class OverviewOut(BaseModel):
     total_today: int
@@ -78,7 +131,7 @@ class OverviewOut(BaseModel):
     negative: int
     neutral: int
     uncertain: int
-    most_mentioned: list[dict[str, Any]]
+    most_mentioned: list[MentionedCompany]
     latest_articles: list[ArticleOut]
     latest_briefing: str | None = None
 
@@ -90,15 +143,15 @@ class TrendingCompany(BaseModel):
     count_today: int
     count_7d: int
     count_30d: int
-    sentiment_dist: dict[str, int]
-    category_dist: dict[str, int]
+    sentiment_dist: SentimentCounts
+    category_dist: list[CategoryCount]
 
 
 class SectorInsight(BaseModel):
     sector: str
     announcement_count: int
-    sentiment_dist: dict[str, int]
-    top_companies: list[dict[str, Any]]
+    sentiment_dist: SentimentCounts
+    top_companies: list[MentionedCompany]
 
 
 class BriefingOut(BaseModel):
@@ -111,12 +164,35 @@ class BriefingOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class HealthOut(BaseModel):
+    status: str
+    service: str
+
+
+class FeedStatus(BaseModel):
+    id: int
+    name: str
+    enabled: bool
+    last_fetched_at: datetime | None = None
+    last_status: str | None = None
+
+
+class FetchSummary(BaseModel):
+    feed_id: int
+    status: str
+    articles_found: int
+    articles_inserted: int
+    duplicates: int
+    started_at: datetime
+    completed_at: datetime | None = None
+
+
 class SystemStatus(BaseModel):
-    feeds: list[dict[str, Any]]
+    feeds: list[FeedStatus]
     pending_ai: int
     failed_ai: int
     ollama_available: bool
-    last_fetch_summary: dict[str, Any] | None = None
+    last_fetch_summary: FetchSummary | None = None
 
 
 # --- AI Output Schema ---

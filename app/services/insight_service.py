@@ -3,14 +3,23 @@
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 from app.ai.ollama_client import OllamaClient
 from app.models import ArticleEntity, ArticleInsight, Company, DailyBriefing, NewsArticle
+from app.schemas.schemas import (
+    ArticleOut,
+    CategoryCount,
+    MentionedCompany,
+    OverviewOut,
+    SectorInsight,
+    SentimentCounts,
+    TrendingCompany,
+)
 from app.services.classification_service import classify
 from app.services.company_service import CompanyService
 from app.services.sentiment_service import rule_sentiment
@@ -99,7 +108,19 @@ class InsightService:
                 success += 1
         return success
 
-    def get_overview(self) -> dict[str, Any]:
+    def _to_article_out(self, article: NewsArticle) -> ArticleOut:
+        out = ArticleOut.model_validate(article)
+        if article.insight:
+            out.category = article.insight.category
+            out.sentiment = article.insight.sentiment
+            out.summary = article.insight.summary
+        return out
+
+    @staticmethod
+    def _weighted(pairs: list[tuple[str | None, int]], label: str) -> int:
+        return sum(n for s, n in pairs if s == label)
+
+    def get_overview(self) -> OverviewOut:
         now = datetime.now(UTC)
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         week_start = today_start - timedelta(days=7)
@@ -148,26 +169,28 @@ class InsightService:
             self.session.query(DailyBriefing).order_by(DailyBriefing.briefing_date.desc()).first()
         )
 
-        return {
-            "total_today": total_today,
-            "total_week": total_week,
-            "positive": sentiment_count("positive"),
-            "negative": sentiment_count("negative"),
-            "neutral": sentiment_count("neutral"),
-            "uncertain": sentiment_count("uncertain"),
-            "most_mentioned": [{"symbol": s, "name": n, "count": c} for s, n, c in most_mentioned],
-            "latest_articles": latest,
-            "latest_briefing": briefing.summary if briefing else None,
-        }
+        return OverviewOut(
+            total_today=total_today,
+            total_week=total_week,
+            positive=sentiment_count("positive"),
+            negative=sentiment_count("negative"),
+            neutral=sentiment_count("neutral"),
+            uncertain=sentiment_count("uncertain"),
+            most_mentioned=[
+                MentionedCompany(symbol=s, name=n, count=c) for s, n, c in most_mentioned
+            ],
+            latest_articles=[self._to_article_out(a) for a in latest],
+            latest_briefing=briefing.summary if briefing else None,
+        )
 
-    def trending_companies(self) -> list[dict[str, Any]]:
+    def trending_companies(self) -> list[TrendingCompany]:
         now = datetime.now(UTC)
         today = now.replace(hour=0, minute=0, second=0, microsecond=0)
         d7 = today - timedelta(days=7)
         d30 = today - timedelta(days=30)
 
         companies = self.session.query(Company).all()
-        result: list[dict[str, Any]] = []
+        result: list[TrendingCompany] = []
         for c in companies:
 
             def count_since(since: datetime) -> int:
@@ -196,28 +219,80 @@ class InsightService:
                 .filter(ArticleEntity.company_id == c.id)
                 .all()
             )
-            sent_dist: dict[str, int] = {}
-            cat_dist: dict[str, int] = {}
-            for i in insights:
-                if i.sentiment:
-                    sent_dist[i.sentiment] = sent_dist.get(i.sentiment, 0) + 1
-                if i.category:
-                    cat_dist[i.category] = cat_dist.get(i.category, 0) + 1
-
+            sentiments = [i.sentiment for i in insights if i.sentiment]
+            categories = Counter(i.category for i in insights if i.category)
             result.append(
-                {
-                    "symbol": c.symbol,
-                    "name": c.name,
-                    "sector": c.sector,
-                    "count_today": ct,
-                    "count_7d": c7,
-                    "count_30d": c30,
-                    "sentiment_dist": sent_dist,
-                    "category_dist": cat_dist,
-                }
+                TrendingCompany(
+                    symbol=c.symbol,
+                    name=c.name,
+                    sector=c.sector,
+                    count_today=ct,
+                    count_7d=c7,
+                    count_30d=c30,
+                    sentiment_dist=SentimentCounts(
+                        positive=sentiments.count("positive"),
+                        negative=sentiments.count("negative"),
+                        neutral=sentiments.count("neutral"),
+                        uncertain=sentiments.count("uncertain"),
+                    ),
+                    category_dist=[
+                        CategoryCount(category=k, count=v) for k, v in categories.most_common()
+                    ],
+                )
             )
-        result.sort(key=lambda x: x["count_7d"], reverse=True)
+        result.sort(key=lambda x: x.count_7d, reverse=True)
         return result[:20]
+
+    def sector_insights(self) -> list[SectorInsight]:
+        rows = (
+            self.session.query(
+                Company.sector,
+                ArticleInsight.sentiment,
+                func.count(ArticleEntity.id),
+            )
+            .join(ArticleEntity, ArticleEntity.company_id == Company.id)
+            .join(NewsArticle, NewsArticle.id == ArticleEntity.article_id)
+            .outerjoin(ArticleInsight, ArticleInsight.article_id == NewsArticle.id)
+            .filter(Company.sector.isnot(None))
+            .group_by(Company.sector, ArticleInsight.sentiment)
+            .all()
+        )
+        totals: Counter[str] = Counter()
+        sentiment_rows: list[tuple[str, str | None, int]] = []
+        for sector, sentiment, cnt in rows:
+            if not sector:
+                continue
+            totals[sector] += cnt
+            sentiment_rows.append((sector, sentiment, cnt))
+
+        result: list[SectorInsight] = []
+        for sector, total in totals.most_common():
+            pairs = [(s, n) for sec, s, n in sentiment_rows if sec == sector]
+            top = (
+                self.session.query(
+                    Company.symbol, Company.name, func.count(ArticleEntity.id).label("c")
+                )
+                .join(ArticleEntity)
+                .filter(Company.sector == sector)
+                .group_by(Company.id)
+                .order_by(func.count(ArticleEntity.id).desc())
+                .limit(5)
+                .all()
+            )
+            result.append(
+                SectorInsight(
+                    sector=sector,
+                    announcement_count=total,
+                    sentiment_dist=SentimentCounts(
+                        positive=self._weighted(pairs, "positive"),
+                        negative=self._weighted(pairs, "negative"),
+                        neutral=self._weighted(pairs, "neutral"),
+                        uncertain=self._weighted(pairs, "uncertain"),
+                    ),
+                    top_companies=[MentionedCompany(symbol=s, name=n, count=c) for s, n, c in top],
+                )
+            )
+        return result
 
     def generate_daily_briefing(self, target_date: date | None = None) -> DailyBriefing | None:
         target = target_date or date.today()

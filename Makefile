@@ -1,4 +1,4 @@
-.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down format-md format-md-check
+.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down format-md format-md-check fix quality
 
 install:
 	uv sync
@@ -49,3 +49,11 @@ format-md:
 
 format-md-check:
 	npx --yes prettier@3 --check "**/*.md" --prose-wrap preserve
+
+# Auto-fix code, then verify everything. Stops at the first failure.
+fix:
+	uv run ruff check --fix app tests scripts
+	uv run ruff format app tests scripts
+
+quality: fix lint typecheck format-md test
+	@echo "quality: all checks passed"

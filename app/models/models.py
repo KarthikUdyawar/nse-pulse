@@ -1,7 +1,7 @@
 """Database models for NSE Pulse."""
 
 from datetime import date, datetime
-from typing import Any, Optional
+from typing import Optional
 
 from sqlalchemy import (
     JSON,
@@ -74,7 +74,7 @@ class Company(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     symbol: Mapped[str] = mapped_column(String(50), nullable=False, unique=True, index=True)
     sector: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    aliases: Mapped[list[Any] | None] = mapped_column(JSON, nullable=True, default=list)
+    aliases: Mapped[list[str] | None] = mapped_column(JSON, nullable=True, default=list)
 
     entities: Mapped[list["ArticleEntity"]] = relationship(back_populates="company")
 
@@ -105,7 +105,7 @@ class ArticleInsight(Base):
     sentiment: Mapped[str | None] = mapped_column(String(50), nullable=True)
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
-    key_points: Mapped[list[Any] | None] = mapped_column(JSON, nullable=True)
+    key_points: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     market_relevance: Mapped[str | None] = mapped_column(Text, nullable=True)
     model_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     processed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -135,7 +135,7 @@ class DailyBriefing(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     briefing_date: Mapped[date] = mapped_column(Date, nullable=False, unique=True, index=True)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
-    key_developments: Mapped[list[Any] | None] = mapped_column(JSON, nullable=True)
+    key_developments: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     generated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

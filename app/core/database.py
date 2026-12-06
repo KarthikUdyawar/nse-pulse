@@ -3,7 +3,7 @@
 from collections.abc import Generator
 from contextlib import contextmanager
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
     pass
 
 
-def _get_engine():
+def _get_engine() -> Engine:
     settings = get_settings()
     connect_args = (
         {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}

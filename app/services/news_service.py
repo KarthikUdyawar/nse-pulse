@@ -82,9 +82,7 @@ class NewsService:
                 data = extract_entry(entry)
                 if not data.title or not data.link:
                     continue
-                if self.is_duplicate(
-                    data.guid, data.link, data.title, data.published_at
-                ):
+                if self.is_duplicate(data.guid, data.link, data.title, data.published_at):
                     duplicates += 1
                     continue
                 article = NewsArticle(
