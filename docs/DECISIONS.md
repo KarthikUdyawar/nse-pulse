@@ -38,19 +38,19 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 
 ## D-006: Local Ollama only, no paid AI APIs
 - **Status:** Accepted
-- **Source:** PRD §2.2, §9.3; tech rule 6
+- **Source:** PRD §2.2, §9.3
 - **Decision:** AI runs through a local Ollama HTTP API. No external AI keys.
 - **Consequence:** Output quality depends on the local model. Ollama must not be exposed publicly.
 
 ## D-007: Rules first, AI second
 - **Status:** Accepted
-- **Source:** PRD FR-05, §4.1; tech rule 1
+- **Source:** PRD FR-05, §4.1; PRD §18.1
 - **Decision:** Deterministic keyword rules classify and score sentiment. Ollama is used only where rules are insufficient.
 - **Consequence:** Collection never waits on AI. The rule tables in `classification_service.py` and `sentiment_service.py` are the first place to tune.
 
 ## D-008: Collection independent of AI
 - **Status:** Accepted
-- **Source:** PRD §7 (FR-07), §9.1, §18.5; tech rule 7
+- **Source:** PRD §7 (FR-07), §9.1, §18.5; PRD §18.5
 - **Decision:** An Ollama failure must not stop RSS collection.
 - **Consequence:** Articles wait in `pending` until AI is available.
 
@@ -68,19 +68,19 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 
 ## D-011: Timestamps stored in UTC
 - **Status:** Accepted
-- **Source:** PRD §6; tech rule 5
+- **Source:** PRD §6
 - **Decision:** All stored timestamps are UTC. Local display is a dashboard concern.
 - **Consequence:** Use `datetime.now(UTC)`. Dedupe day boundaries are UTC days.
 
 ## D-012: Pydantic validation on all AI output
 - **Status:** Accepted
-- **Source:** PRD FR-07, §18.4; tech rule 3
+- **Source:** PRD FR-07, §18.4; PRD §18.4
 - **Decision:** Every model response is parsed into a Pydantic schema before it is stored.
 - **Consequence:** Invalid output is retried, then rejected. It is never stored raw.
 
 ## D-013: No buy/sell or price predictions
 - **Status:** Accepted
-- **Source:** PRD §2.2, §18.8; tech rule 8
+- **Source:** PRD §2.2, §18.8; PRD §18.8
 - **Decision:** Output is research-only. No recommendations or price calls.
 - **Consequence:** Prompt rules and the `market_relevance` field must stay free of advice.
 
@@ -92,7 +92,7 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 
 ## D-015: Test first, with mocked HTTP
 - **Status:** Accepted
-- **Source:** PRD §10; tech rule 10
+- **Source:** PRD §10; PRD §18.10
 - **Decision:** Every change starts with a failing test. Tests never call live NSE feeds.
 - **Consequence:** Fixtures live in `tests/fixtures/`. Sprint 1 tests run in under a second.
 

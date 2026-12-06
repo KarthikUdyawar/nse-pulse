@@ -29,6 +29,8 @@ make typecheck      # mypy app
 ## Rules
 
 - Timestamps are UTC. Use `datetime.now(UTC)`.
+- Type hints everywhere.
+- SQLite foreign keys ON (set in `app/core/database.py`).
 - Validate all AI output with Pydantic.
 - No buy/sell recommendations in any output.
 - No external paid AI APIs.
