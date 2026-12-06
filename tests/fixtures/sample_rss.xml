@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample NSE Feed</title>
+    <item>
+      <title>Reliance Industries reports strong Q2 results</title>
+      <link>https://example.com/reliance-q2</link>
+      <guid>rel-q2-2024</guid>
+      <description>Revenue and profit increased year over year.</description>
+      <pubDate>Mon, 15 Jan 2024 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Infosys announces interim dividend</title>
+      <link>https://example.com/infy-div</link>
+      <guid>infy-div-2024</guid>
+      <description>Board declares interim dividend of Rs 10 per share.</description>
+      <pubDate>Tue, 16 Jan 2024 11:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

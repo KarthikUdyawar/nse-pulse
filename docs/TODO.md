@@ -1,0 +1,8 @@
+# TODO / Known Limitations (MVP)
+
+- [ ] Replace example RSS URLs with verified official NSE endpoints after checking terms.
+- [ ] Expand company seed list (currently ~20 major names).
+- [ ] Add more robust entity matching (fuzzy / spaCy optional).
+- [ ] Improve SQLite concurrent write handling for multi-worker (WAL mode).
+- [ ] Dashboard: add date range filters and export.
+- [ ] Integration tests with mocked HTTP.
