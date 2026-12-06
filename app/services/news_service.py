@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -32,10 +32,10 @@ class NewsService:
         # Fallback: normalized title + published day
         if published_at and title:
             day_start = published_at.replace(hour=0, minute=0, second=0, microsecond=0)
-            day_end = published_at.replace(hour=23, minute=59, second=59)
+            day_end = day_start + timedelta(days=1)
             candidates = (
                 self.session.query(NewsArticle)
-                .filter(NewsArticle.published_at >= day_start, NewsArticle.published_at <= day_end)
+                .filter(NewsArticle.published_at >= day_start, NewsArticle.published_at < day_end)
                 .all()
             )
             norm = normalize_title(title)
