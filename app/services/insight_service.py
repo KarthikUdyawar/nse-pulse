@@ -1,9 +1,10 @@
 """AI insight processing and aggregation."""
+
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta, timezone
-from typing import Any, Optional
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
@@ -67,9 +68,7 @@ class InsightService:
                 except Exception:
                     logger.exception("Ollama analysis failed for article %s", article.id)
 
-            insight = (
-                self.session.query(ArticleInsight).filter_by(article_id=article.id).first()
-            )
+            insight = self.session.query(ArticleInsight).filter_by(article_id=article.id).first()
             if not insight:
                 insight = ArticleInsight(article_id=article.id)
                 self.session.add(insight)
@@ -81,7 +80,7 @@ class InsightService:
             insight.key_points = key_points
             insight.market_relevance = market_relevance
             insight.model_name = model_name
-            insight.processed_at = datetime.now(timezone.utc)
+            insight.processed_at = datetime.now(UTC)
 
             article.processing_status = "completed"
             self.session.commit()
@@ -101,7 +100,7 @@ class InsightService:
         return success
 
     def get_overview(self) -> dict[str, Any]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         week_start = today_start - timedelta(days=7)
 
@@ -127,7 +126,9 @@ class InsightService:
             )
 
         most_mentioned = (
-            self.session.query(Company.symbol, Company.name, func.count(ArticleEntity.id).label("cnt"))
+            self.session.query(
+                Company.symbol, Company.name, func.count(ArticleEntity.id).label("cnt")
+            )
             .join(ArticleEntity)
             .group_by(Company.id)
             .order_by(func.count(ArticleEntity.id).desc())
@@ -144,9 +145,7 @@ class InsightService:
         )
 
         briefing = (
-            self.session.query(DailyBriefing)
-            .order_by(DailyBriefing.briefing_date.desc())
-            .first()
+            self.session.query(DailyBriefing).order_by(DailyBriefing.briefing_date.desc()).first()
         )
 
         return {
@@ -156,15 +155,13 @@ class InsightService:
             "negative": sentiment_count("negative"),
             "neutral": sentiment_count("neutral"),
             "uncertain": sentiment_count("uncertain"),
-            "most_mentioned": [
-                {"symbol": s, "name": n, "count": c} for s, n, c in most_mentioned
-            ],
+            "most_mentioned": [{"symbol": s, "name": n, "count": c} for s, n, c in most_mentioned],
             "latest_articles": latest,
             "latest_briefing": briefing.summary if briefing else None,
         }
 
     def trending_companies(self) -> list[dict[str, Any]]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         today = now.replace(hour=0, minute=0, second=0, microsecond=0)
         d7 = today - timedelta(days=7)
         d30 = today - timedelta(days=30)
@@ -172,6 +169,7 @@ class InsightService:
         companies = self.session.query(Company).all()
         result = []
         for c in companies:
+
             def count_since(since: datetime) -> int:
                 return (
                     self.session.query(func.count(ArticleEntity.id))
@@ -221,13 +219,13 @@ class InsightService:
         result.sort(key=lambda x: x["count_7d"], reverse=True)
         return result[:20]
 
-    def generate_daily_briefing(self, target_date: Optional[date] = None) -> Optional[DailyBriefing]:
+    def generate_daily_briefing(self, target_date: date | None = None) -> DailyBriefing | None:
         target = target_date or date.today()
         existing = self.session.query(DailyBriefing).filter_by(briefing_date=target).first()
         if existing:
             return existing
 
-        start = datetime.combine(target, datetime.min.time()).replace(tzinfo=timezone.utc)
+        start = datetime.combine(target, datetime.min.time()).replace(tzinfo=UTC)
         end = start + timedelta(days=1)
         articles = (
             self.session.query(NewsArticle)

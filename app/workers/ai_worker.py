@@ -1,4 +1,5 @@
 """AI processing worker — polls for pending articles."""
+
 from __future__ import annotations
 
 import logging

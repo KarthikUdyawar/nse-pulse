@@ -1,16 +1,14 @@
-from typing import List
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
 from app.api.dependencies import get_db
-from app.models import ArticleEntity, ArticleInsight, Company, NewsArticle
+from app.models import ArticleEntity, Company, NewsArticle
 from app.schemas.schemas import CompanyOut
 
 router = APIRouter()
 
 
-@router.get("", response_model=List[CompanyOut])
+@router.get("", response_model=list[CompanyOut])
 def list_companies(db: Session = Depends(get_db)) -> list:
     return db.query(Company).order_by(Company.symbol).all()
 
@@ -23,9 +21,7 @@ def company_intelligence(symbol: str, db: Session = Depends(get_db)) -> dict:
 
     entities = (
         db.query(ArticleEntity)
-        .options(
-            joinedload(ArticleEntity.article).joinedload(NewsArticle.insight)
-        )
+        .options(joinedload(ArticleEntity.article).joinedload(NewsArticle.insight))
         .filter_by(company_id=company.id)
         .all()
     )

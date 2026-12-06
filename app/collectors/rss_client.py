@@ -1,8 +1,8 @@
 """HTTP client for fetching RSS feeds with ETag / Last-Modified support."""
+
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 import httpx
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
@@ -45,9 +45,9 @@ class RSSClient:
     def fetch(
         self,
         url: str,
-        etag: Optional[str] = None,
-        last_modified: Optional[str] = None,
-    ) -> tuple[int, str, Optional[str], Optional[str]]:
+        etag: str | None = None,
+        last_modified: str | None = None,
+    ) -> tuple[int, str, str | None, str | None]:
         """
         Returns (status_code, content, new_etag, new_last_modified).
         304 means not modified.

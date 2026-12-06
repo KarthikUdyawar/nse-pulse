@@ -1,4 +1,5 @@
 """Article normalization utilities."""
+
 from __future__ import annotations
 
 import re
@@ -11,7 +12,9 @@ def canonicalize_url(url: str) -> str:
         parsed = urlparse(url.strip())
         # Drop fragment and trailing slash
         path = parsed.path.rstrip("/") or "/"
-        return urlunparse((parsed.scheme.lower(), parsed.netloc.lower(), path, "", parsed.query, ""))
+        return urlunparse(
+            (parsed.scheme.lower(), parsed.netloc.lower(), path, "", parsed.query, "")
+        )
     except Exception:
         return url.strip()
 

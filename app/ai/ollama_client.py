@@ -1,9 +1,10 @@
 """Ollama HTTP client for local LLM inference."""
+
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 from tenacity import retry, stop_after_attempt, wait_exponential

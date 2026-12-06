@@ -1,8 +1,8 @@
 """RSS collection worker with APScheduler."""
+
 from __future__ import annotations
 
 import logging
-import time
 
 from apscheduler.schedulers.blocking import BlockingScheduler
 from apscheduler.triggers.interval import IntervalTrigger

@@ -1,4 +1,5 @@
 """SQLAlchemy models."""
+
 from app.models.models import (
     ArticleEntity,
     ArticleInsight,

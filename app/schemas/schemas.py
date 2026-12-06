@@ -1,8 +1,9 @@
 """Pydantic schemas for API and AI validation."""
-from datetime import date, datetime
-from typing import Any, Optional
 
-from pydantic import BaseModel, Field, HttpUrl
+from datetime import date, datetime
+from typing import Any
+
+from pydantic import BaseModel, Field
 
 
 # --- Feed ---
@@ -18,18 +19,18 @@ class FeedCreate(FeedBase):
 
 
 class FeedUpdate(BaseModel):
-    name: Optional[str] = None
-    url: Optional[str] = None
-    category: Optional[str] = None
-    enabled: Optional[bool] = None
+    name: str | None = None
+    url: str | None = None
+    category: str | None = None
+    enabled: bool | None = None
 
 
 class FeedOut(FeedBase):
     id: int
-    etag: Optional[str] = None
-    last_modified: Optional[str] = None
-    last_fetched_at: Optional[datetime] = None
-    last_status: Optional[str] = None
+    etag: str | None = None
+    last_modified: str | None = None
+    last_fetched_at: datetime | None = None
+    last_status: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -38,23 +39,23 @@ class FeedOut(FeedBase):
 class ArticleOut(BaseModel):
     id: int
     feed_id: int
-    guid: Optional[str] = None
+    guid: str | None = None
     title: str
-    description: Optional[str] = None
+    description: str | None = None
     link: str
-    published_at: Optional[datetime] = None
+    published_at: datetime | None = None
     first_seen_at: datetime
     processing_status: str
-    category: Optional[str] = None
-    sentiment: Optional[str] = None
-    summary: Optional[str] = None
+    category: str | None = None
+    sentiment: str | None = None
+    summary: str | None = None
 
     model_config = {"from_attributes": True}
 
 
 class ArticleDetail(ArticleOut):
-    key_points: Optional[list[str]] = None
-    market_relevance: Optional[str] = None
+    key_points: list[str] | None = None
+    market_relevance: str | None = None
     companies: list[dict[str, Any]] = []
 
 
@@ -63,8 +64,8 @@ class CompanyOut(BaseModel):
     id: int
     name: str
     symbol: str
-    sector: Optional[str] = None
-    aliases: Optional[list[str]] = None
+    sector: str | None = None
+    aliases: list[str] | None = None
 
     model_config = {"from_attributes": True}
 
@@ -79,13 +80,13 @@ class OverviewOut(BaseModel):
     uncertain: int
     most_mentioned: list[dict[str, Any]]
     latest_articles: list[ArticleOut]
-    latest_briefing: Optional[str] = None
+    latest_briefing: str | None = None
 
 
 class TrendingCompany(BaseModel):
     symbol: str
     name: str
-    sector: Optional[str]
+    sector: str | None
     count_today: int
     count_7d: int
     count_30d: int
@@ -103,9 +104,9 @@ class SectorInsight(BaseModel):
 class BriefingOut(BaseModel):
     briefing_date: date
     summary: str
-    key_developments: Optional[list[str]] = None
+    key_developments: list[str] | None = None
     generated_at: datetime
-    model_name: Optional[str] = None
+    model_name: str | None = None
 
     model_config = {"from_attributes": True}
 
@@ -115,7 +116,7 @@ class SystemStatus(BaseModel):
     pending_ai: int
     failed_ai: int
     ollama_available: bool
-    last_fetch_summary: Optional[dict[str, Any]] = None
+    last_fetch_summary: dict[str, Any] | None = None
 
 
 # --- AI Output Schema ---

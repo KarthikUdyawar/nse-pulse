@@ -1,12 +1,10 @@
-from typing import List
-
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_db
 from app.core.config import get_settings
 from app.models import DailyBriefing
-from app.schemas.schemas import BriefingOut, OverviewOut, TrendingCompany
+from app.schemas.schemas import BriefingOut
 from app.services.insight_service import InsightService
 
 router = APIRouter()
@@ -99,9 +97,7 @@ def sectors(db: Session = Depends(get_db)) -> list:
 def daily_briefing(db: Session = Depends(get_db)) -> DailyBriefing:
     from fastapi import HTTPException
 
-    briefing = (
-        db.query(DailyBriefing).order_by(DailyBriefing.briefing_date.desc()).first()
-    )
+    briefing = db.query(DailyBriefing).order_by(DailyBriefing.briefing_date.desc()).first()
     if not briefing:
         raise HTTPException(404, "No briefing available yet")
     return briefing

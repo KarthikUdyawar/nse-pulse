@@ -1,9 +1,9 @@
 """News collection and persistence service."""
+
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -20,7 +20,9 @@ class NewsService:
         self.session = session
         self.client = RSSClient()
 
-    def is_duplicate(self, guid: Optional[str], link: str, title: str, published_at: Optional[datetime]) -> bool:
+    def is_duplicate(
+        self, guid: str | None, link: str, title: str, published_at: datetime | None
+    ) -> bool:
         if guid:
             if self.session.query(NewsArticle).filter_by(guid=guid).first():
                 return True
@@ -43,7 +45,7 @@ class NewsService:
         return False
 
     def fetch_feed(self, feed: RSSFeed) -> FetchLog:
-        started = datetime.now(timezone.utc)
+        started = datetime.now(UTC)
         log = FetchLog(
             feed_id=feed.id,
             started_at=started,
@@ -61,7 +63,7 @@ class NewsService:
             )
             if status == 304:
                 log.status = "not_modified"
-                log.completed_at = datetime.now(timezone.utc)
+                log.completed_at = datetime.now(UTC)
                 feed.last_fetched_at = log.completed_at
                 feed.last_status = "not_modified"
                 if new_etag:
@@ -81,7 +83,9 @@ class NewsService:
                 data = extract_entry(entry)
                 if not data["title"] or not data["link"]:
                     continue
-                if self.is_duplicate(data["guid"], data["link"], data["title"], data["published_at"]):
+                if self.is_duplicate(
+                    data["guid"], data["link"], data["title"], data["published_at"]
+                ):
                     duplicates += 1
                     continue
                 article = NewsArticle(
@@ -91,7 +95,7 @@ class NewsService:
                     description=data["description"],
                     link=canonicalize_url(data["link"]),
                     published_at=data["published_at"],
-                    first_seen_at=datetime.now(timezone.utc),
+                    first_seen_at=datetime.now(UTC),
                     processing_status="pending",
                 )
                 self.session.add(article)
@@ -100,7 +104,7 @@ class NewsService:
             log.articles_inserted = inserted
             log.duplicates = duplicates
             log.status = "success"
-            log.completed_at = datetime.now(timezone.utc)
+            log.completed_at = datetime.now(UTC)
             feed.last_fetched_at = log.completed_at
             feed.last_status = "success"
             if new_etag:
@@ -119,7 +123,7 @@ class NewsService:
             logger.exception("Failed to fetch feed %s", feed.name)
             log.status = "error"
             log.error_message = str(e)[:2000]
-            log.completed_at = datetime.now(timezone.utc)
+            log.completed_at = datetime.now(UTC)
             feed.last_status = "error"
             feed.last_fetched_at = log.completed_at
             self.session.commit()

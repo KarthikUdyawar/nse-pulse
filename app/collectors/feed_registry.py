@@ -4,6 +4,7 @@ Source: publicly listed NSE RSS endpoints (nsearchives.nseindia.com).
 Verify current terms of use at https://www.nseindia.com/static/rss-feed before
 enabling high-frequency automated collection.
 """
+
 from __future__ import annotations
 
 DEFAULT_FEEDS = [

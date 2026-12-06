@@ -6,3 +6,4 @@
 - [ ] Improve SQLite concurrent write handling for multi-worker (WAL mode).
 - [ ] Dashboard: add date range filters and export.
 - [ ] Integration tests with mocked HTTP.
+- [ ] insight_service.py: trending_companies closure captures loop variable c (B023). Fix and add test.

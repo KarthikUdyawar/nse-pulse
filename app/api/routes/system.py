@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.ai.ollama_client import OllamaClient
 from app.api.dependencies import get_db
 from app.models import FetchLog, NewsArticle, RSSFeed
-from sqlalchemy import func
 
 router = APIRouter()
 
@@ -23,16 +23,10 @@ def system_status(db: Session = Depends(get_db)) -> dict:
         for f in feeds
     ]
     pending = (
-        db.query(func.count(NewsArticle.id))
-        .filter_by(processing_status="pending")
-        .scalar()
-        or 0
+        db.query(func.count(NewsArticle.id)).filter_by(processing_status="pending").scalar() or 0
     )
     failed = (
-        db.query(func.count(NewsArticle.id))
-        .filter_by(processing_status="failed")
-        .scalar()
-        or 0
+        db.query(func.count(NewsArticle.id)).filter_by(processing_status="failed").scalar() or 0
     )
     last_log = db.query(FetchLog).order_by(FetchLog.started_at.desc()).first()
     last_summary = None

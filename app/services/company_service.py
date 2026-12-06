@@ -1,9 +1,9 @@
 """Company identification service."""
+
 from __future__ import annotations
 
 import logging
 import re
-from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class CompanyService:
     def __init__(self, session: Session) -> None:
         self.session = session
-        self._cache: Optional[list[Company]] = None
+        self._cache: list[Company] | None = None
 
     def _load_companies(self) -> list[Company]:
         if self._cache is None:

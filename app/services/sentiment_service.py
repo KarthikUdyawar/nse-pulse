@@ -1,20 +1,35 @@
 """Simple rule-based sentiment (fallback when AI unavailable)."""
+
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 POSITIVE = [
-    r"\bprofit\b", r"\bgrowth\b", r"\bincrease\b", r"\bhigher\b", r"\brecord\b",
-    r"\bstrong\b", r"\bpositive\b", r"\bapprove[d]?\b", r"\bdividend\b",
+    r"\bprofit\b",
+    r"\bgrowth\b",
+    r"\bincrease\b",
+    r"\bhigher\b",
+    r"\brecord\b",
+    r"\bstrong\b",
+    r"\bpositive\b",
+    r"\bapprove[d]?\b",
+    r"\bdividend\b",
 ]
 NEGATIVE = [
-    r"\bloss\b", r"\bdecline\b", r"\bdecrease\b", r"\blower\b", r"\bpenalty\b",
-    r"\bfine\b", r"\bdefault\b", r"\bnegative\b", r"\binvestigation\b", r"\bsuspend\b",
+    r"\bloss\b",
+    r"\bdecline\b",
+    r"\bdecrease\b",
+    r"\blower\b",
+    r"\bpenalty\b",
+    r"\bfine\b",
+    r"\bdefault\b",
+    r"\bnegative\b",
+    r"\binvestigation\b",
+    r"\bsuspend\b",
 ]
 
 
-def rule_sentiment(title: str, description: Optional[str] = None) -> tuple[str, float]:
+def rule_sentiment(title: str, description: str | None = None) -> tuple[str, float]:
     text = f"{title} {description or ''}".lower()
     pos = sum(1 for p in POSITIVE if re.search(p, text))
     neg = sum(1 for p in NEGATIVE if re.search(p, text))

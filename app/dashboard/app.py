@@ -1,8 +1,8 @@
 """Streamlit dashboard for NSE Pulse."""
+
 from __future__ import annotations
 
 import os
-from datetime import datetime
 
 import httpx
 import pandas as pd
@@ -122,11 +122,21 @@ elif page == "News Explorer":
     symbol = col2.text_input("NSE Symbol")
     category = col3.selectbox(
         "Category",
-        [""] + [
-            "Financial Results", "Corporate Actions", "Dividends", "Board Meetings",
-            "Mergers and Acquisitions", "Fundraising", "Management Changes",
-            "Insider Trading", "Shareholding Pattern", "Regulatory", "Legal",
-            "Business Updates", "General Announcements",
+        [""]
+        + [
+            "Financial Results",
+            "Corporate Actions",
+            "Dividends",
+            "Board Meetings",
+            "Mergers and Acquisitions",
+            "Fundraising",
+            "Management Changes",
+            "Insider Trading",
+            "Shareholding Pattern",
+            "Regulatory",
+            "Legal",
+            "Business Updates",
+            "General Announcements",
         ],
     )
     sentiment = col4.selectbox("Sentiment", ["", "positive", "negative", "neutral", "uncertain"])

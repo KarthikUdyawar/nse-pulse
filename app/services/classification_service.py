@@ -1,8 +1,8 @@
 """Rule-based news classification."""
+
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 CATEGORIES = [
     "Financial Results",
@@ -22,12 +22,46 @@ CATEGORIES = [
 
 # Keyword rules (order matters — first match wins)
 RULES: list[tuple[str, list[str]]] = [
-    ("Financial Results", [r"\bresults?\b", r"\bquarterly\b", r"\bq[1-4]\b", r"\brevenue\b", r"\bprofit\b", r"\bearnings\b", r"\bfy\d{2}\b"]),
+    (
+        "Financial Results",
+        [
+            r"\bresults?\b",
+            r"\bquarterly\b",
+            r"\bq[1-4]\b",
+            r"\brevenue\b",
+            r"\bprofit\b",
+            r"\bearnings\b",
+            r"\bfy\d{2}\b",
+        ],
+    ),
     ("Dividends", [r"\bdividend\b", r"\binterim dividend\b", r"\bfinal dividend\b"]),
     ("Board Meetings", [r"\bboard meeting\b", r"\bboard of directors\b"]),
-    ("Mergers and Acquisitions", [r"\bmerger\b", r"\bacquisition\b", r"\btakeover\b", r"\bamalgamation\b"]),
-    ("Fundraising", [r"\bqip\b", r"\bfpo\b", r"\bipo\b", r"\bpreferential issue\b", r"\braise capital\b", r"\bwarrant\b"]),
-    ("Management Changes", [r"\bappointment\b", r"\bresignation\b", r"\bceo\b", r"\bcfo\b", r"\bmanaging director\b", r"\bdirector\b"]),
+    (
+        "Mergers and Acquisitions",
+        [r"\bmerger\b", r"\bacquisition\b", r"\btakeover\b", r"\bamalgamation\b"],
+    ),
+    (
+        "Fundraising",
+        [
+            r"\bqip\b",
+            r"\bfpo\b",
+            r"\bipo\b",
+            r"\bpreferential issue\b",
+            r"\braise capital\b",
+            r"\bwarrant\b",
+        ],
+    ),
+    (
+        "Management Changes",
+        [
+            r"\bappointment\b",
+            r"\bresignation\b",
+            r"\bceo\b",
+            r"\bcfo\b",
+            r"\bmanaging director\b",
+            r"\bdirector\b",
+        ],
+    ),
     ("Insider Trading", [r"\binsider\b", r"\bpit\b", r"\btrading window\b"]),
     ("Shareholding Pattern", [r"\bshareholding pattern\b", r"\bshareholding\b"]),
     ("Corporate Actions", [r"\bstock split\b", r"\bbonus\b", r"\bbuy.?back\b", r"\bright issue\b"]),
@@ -36,7 +70,7 @@ RULES: list[tuple[str, list[str]]] = [
 ]
 
 
-def classify(title: str, description: Optional[str] = None) -> tuple[str, float]:
+def classify(title: str, description: str | None = None) -> tuple[str, float]:
     text = f"{title} {description or ''}".lower()
     for category, patterns in RULES:
         for pat in patterns:

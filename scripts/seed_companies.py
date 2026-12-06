@@ -1,4 +1,5 @@
 """Seed NSE company-symbol mapping."""
+
 from __future__ import annotations
 
 import sys
@@ -6,31 +7,66 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from app.collectors.feed_registry import DEFAULT_FEEDS
 from app.core.database import SessionLocal, init_db
 from app.models import Company, RSSFeed
-from app.collectors.feed_registry import DEFAULT_FEEDS
 
 COMPANIES = [
-    {"name": "Reliance Industries", "symbol": "RELIANCE", "sector": "Energy", "aliases": ["Reliance", "RIL"]},
+    {
+        "name": "Reliance Industries",
+        "symbol": "RELIANCE",
+        "sector": "Energy",
+        "aliases": ["Reliance", "RIL"],
+    },
     {"name": "Infosys", "symbol": "INFY", "sector": "IT", "aliases": ["Infosys Limited"]},
     {"name": "HDFC Bank", "symbol": "HDFCBANK", "sector": "Banking", "aliases": ["HDFC"]},
-    {"name": "Tata Motors", "symbol": "TATAMOTORS", "sector": "Automobile", "aliases": ["Tata Motor"]},
-    {"name": "TCS", "symbol": "TCS", "sector": "IT", "aliases": ["Tata Consultancy", "Tata Consultancy Services"]},
+    {
+        "name": "Tata Motors",
+        "symbol": "TATAMOTORS",
+        "sector": "Automobile",
+        "aliases": ["Tata Motor"],
+    },
+    {
+        "name": "TCS",
+        "symbol": "TCS",
+        "sector": "IT",
+        "aliases": ["Tata Consultancy", "Tata Consultancy Services"],
+    },
     {"name": "ICICI Bank", "symbol": "ICICIBANK", "sector": "Banking", "aliases": ["ICICI"]},
     {"name": "State Bank of India", "symbol": "SBIN", "sector": "Banking", "aliases": ["SBI"]},
     {"name": "Bharti Airtel", "symbol": "BHARTIARTL", "sector": "Telecom", "aliases": ["Airtel"]},
     {"name": "ITC", "symbol": "ITC", "sector": "FMCG", "aliases": []},
     {"name": "Hindustan Unilever", "symbol": "HINDUNILVR", "sector": "FMCG", "aliases": ["HUL"]},
-    {"name": "Larsen & Toubro", "symbol": "LT", "sector": "Infrastructure", "aliases": ["L&T", "Larsen"]},
+    {
+        "name": "Larsen & Toubro",
+        "symbol": "LT",
+        "sector": "Infrastructure",
+        "aliases": ["L&T", "Larsen"],
+    },
     {"name": "Axis Bank", "symbol": "AXISBANK", "sector": "Banking", "aliases": []},
-    {"name": "Kotak Mahindra Bank", "symbol": "KOTAKBANK", "sector": "Banking", "aliases": ["Kotak"]},
+    {
+        "name": "Kotak Mahindra Bank",
+        "symbol": "KOTAKBANK",
+        "sector": "Banking",
+        "aliases": ["Kotak"],
+    },
     {"name": "Bajaj Finance", "symbol": "BAJFINANCE", "sector": "Finance", "aliases": []},
     {"name": "Asian Paints", "symbol": "ASIANPAINT", "sector": "Consumer", "aliases": []},
     {"name": "Maruti Suzuki", "symbol": "MARUTI", "sector": "Automobile", "aliases": ["Maruti"]},
-    {"name": "Sun Pharmaceutical", "symbol": "SUNPHARMA", "sector": "Pharma", "aliases": ["Sun Pharma"]},
+    {
+        "name": "Sun Pharmaceutical",
+        "symbol": "SUNPHARMA",
+        "sector": "Pharma",
+        "aliases": ["Sun Pharma"],
+    },
     {"name": "Wipro", "symbol": "WIPRO", "sector": "IT", "aliases": []},
     {"name": "HCL Technologies", "symbol": "HCLTECH", "sector": "IT", "aliases": ["HCL"]},
-    {"name": "UltraTech Cement", "symbol": "ULTRACEMCO", "sector": "Cement", "aliases": ["Ultratech"]},
+    {
+        "name": "UltraTech Cement",
+        "symbol": "ULTRACEMCO",
+        "sector": "Cement",
+        "aliases": ["Ultratech"],
+    },
 ]
 
 

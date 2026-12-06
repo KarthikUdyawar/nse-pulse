@@ -1,6 +1,3 @@
-from datetime import datetime
-from typing import List, Optional
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
@@ -11,12 +8,12 @@ from app.schemas.schemas import ArticleDetail, ArticleOut
 router = APIRouter()
 
 
-@router.get("", response_model=List[ArticleOut])
+@router.get("", response_model=list[ArticleOut])
 def search_news(
-    q: Optional[str] = None,
-    symbol: Optional[str] = None,
-    category: Optional[str] = None,
-    sentiment: Optional[str] = None,
+    q: str | None = None,
+    symbol: str | None = None,
+    category: str | None = None,
+    sentiment: str | None = None,
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
@@ -27,16 +24,17 @@ def search_news(
     if category:
         query = query.join(ArticleInsight).filter(ArticleInsight.category == category)
     if sentiment:
-        query = query.join(ArticleInsight, isouter=True).filter(ArticleInsight.sentiment == sentiment)
+        query = query.join(ArticleInsight, isouter=True).filter(
+            ArticleInsight.sentiment == sentiment
+        )
     if symbol:
         from app.models import Company
-        query = (
-            query.join(ArticleEntity)
-            .join(Company)
-            .filter(Company.symbol == symbol.upper())
-        )
+
+        query = query.join(ArticleEntity).join(Company).filter(Company.symbol == symbol.upper())
     articles = (
-        query.order_by(NewsArticle.published_at.desc().nullslast(), NewsArticle.first_seen_at.desc())
+        query.order_by(
+            NewsArticle.published_at.desc().nullslast(), NewsArticle.first_seen_at.desc()
+        )
         .offset(offset)
         .limit(limit)
         .all()
@@ -56,7 +54,10 @@ def search_news(
 def get_article(article_id: int, db: Session = Depends(get_db)) -> ArticleDetail:
     article = (
         db.query(NewsArticle)
-        .options(joinedload(NewsArticle.insight), joinedload(NewsArticle.entities).joinedload(ArticleEntity.company))
+        .options(
+            joinedload(NewsArticle.insight),
+            joinedload(NewsArticle.entities).joinedload(ArticleEntity.company),
+        )
         .filter_by(id=article_id)
         .first()
     )

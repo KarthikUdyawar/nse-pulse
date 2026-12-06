@@ -1,9 +1,10 @@
 """RSS/Atom feed parsing helpers."""
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Any, Optional
+from typing import Any
 
 import feedparser
 
@@ -12,13 +13,13 @@ def parse_feed(content: str | bytes) -> feedparser.FeedParserDict:
     return feedparser.parse(content)
 
 
-def normalize_timestamp(entry: dict[str, Any]) -> Optional[datetime]:
+def normalize_timestamp(entry: dict[str, Any]) -> datetime | None:
     """Extract and normalize published/updated timestamp to UTC."""
     for key in ("published_parsed", "updated_parsed"):
         parsed = entry.get(key)
         if parsed:
             try:
-                return datetime(*parsed[:6], tzinfo=timezone.utc)
+                return datetime(*parsed[:6], tzinfo=UTC)
             except Exception:
                 pass
     for key in ("published", "updated"):
@@ -27,8 +28,8 @@ def normalize_timestamp(entry: dict[str, Any]) -> Optional[datetime]:
             try:
                 dt = parsedate_to_datetime(val)
                 if dt.tzinfo is None:
-                    dt = dt.replace(tzinfo=timezone.utc)
-                return dt.astimezone(timezone.utc)
+                    dt = dt.replace(tzinfo=UTC)
+                return dt.astimezone(UTC)
             except Exception:
                 pass
     return None

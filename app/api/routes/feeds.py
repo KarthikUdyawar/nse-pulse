@@ -1,5 +1,3 @@
-from typing import List
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -11,7 +9,7 @@ from app.services.news_service import NewsService
 router = APIRouter()
 
 
-@router.get("", response_model=List[FeedOut])
+@router.get("", response_model=list[FeedOut])
 def list_feeds(db: Session = Depends(get_db)) -> list:
     return db.query(RSSFeed).all()
 

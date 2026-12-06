@@ -1,4 +1,5 @@
 """Replace example/broken feed URLs with current working NSE RSS endpoints."""
+
 from __future__ import annotations
 
 import sys

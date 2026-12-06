@@ -1,4 +1,5 @@
 """SQLAlchemy database setup."""
+
 from collections.abc import Generator
 from contextlib import contextmanager
 
@@ -14,7 +15,9 @@ class Base(DeclarativeBase):
 
 def _get_engine():
     settings = get_settings()
-    connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+    connect_args = (
+        {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+    )
     engine = create_engine(
         settings.database_url,
         connect_args=connect_args,
