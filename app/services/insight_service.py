@@ -167,7 +167,7 @@ class InsightService:
         d30 = today - timedelta(days=30)
 
         companies = self.session.query(Company).all()
-        result = []
+        result: list[dict[str, Any]] = []
         for c in companies:
 
             def count_since(since: datetime) -> int:
