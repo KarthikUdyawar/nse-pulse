@@ -74,6 +74,8 @@ class NewsService:
 
             parsed = parse_feed(content)
             entries = parsed.entries or []
+            if not entries and (parsed.bozo or not parsed.get("version")):
+                raise ValueError(f"not a readable feed: {parsed.get('bozo_exception')}")
             log.articles_found = len(entries)
             inserted = 0
             duplicates = 0

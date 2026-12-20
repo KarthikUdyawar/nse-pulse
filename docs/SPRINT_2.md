@@ -32,7 +32,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 - T5: 304 returns empty content and keeps the old ETag and Last-Modified.
 - T6: stream the body and stop past 10 MB. Raise `FeedTooLargeError`. Never truncate. Test with an 11 MB body.
 
-### S2-2: `fetch_feed` paths with mocked client
+### S2-2: `fetch_feed` paths with mocked client (done)
 
 - T1: 200 with fixture inserts rows, `FetchLog.status = success`, counts correct.
 - T2: 304 sets `not_modified`, stores ETag, inserts nothing.
