@@ -82,7 +82,6 @@ Tables in `app/models/models.py`:
 
 - **Dedupe cost:** `is_duplicate` runs up to three queries per entry, and the title fallback scans a full day. Fine for small feeds, slow for large ones. The title fallback uses a half-open UTC day window.
 - **In-batch duplicates:** the session has `autoflush=False`, so `is_duplicate` cannot see articles added earlier in the same feed. The same GUID twice raises `IntegrityError` on commit. Reproduced. Sprint 2, S2-4.
-- **Failed commit poisons the session:** the `fetch_feed` error handler does not roll back. `run_collection` shares one session per cycle, so later feeds fail too. Reproduced. Sprint 2, S2-3.
 - **Lint:** `news_service.py` keeps a `SIM102` per-file ignore until S2-4. `insight_service.py` has a `B023` loop-closure bug (`trending_companies`), tracked in `docs/TODO.md`.
 - **Schema changes:** `init_db` uses `create_all`, which does not alter existing tables. No migration tool yet (D-026).
 - **CORS:** `app/main.py` allows all origins. Sprint 2, S2-6.

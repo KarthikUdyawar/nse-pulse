@@ -119,7 +119,11 @@ class NewsService:
                 duplicates,
             )
         except Exception as e:
+            # A failed flush leaves the session unusable until rolled back. The log row
+            # from this attempt is rolled back too, so re-add it and record the error.
+            self.session.rollback()
             logger.exception("Failed to fetch feed %s", feed.name)
+            self.session.add(log)
             log.status = "error"
             log.error_message = str(e)[:2000]
             log.completed_at = datetime.now(UTC)

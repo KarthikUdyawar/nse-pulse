@@ -40,7 +40,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 - T4: HTTP 200 with a body that has no entries and a parse error is `error`, not `success`.
 - T5: entry without title or link is skipped, not counted as inserted.
 
-### S2-3: Failure isolation
+### S2-3: Failure isolation (done)
 
 - T1: after a failed commit in `fetch_feed`, the session is usable (roll back in the handler). Test fails today.
 - T2: `fetch_all_enabled` with three feeds where feed 2 raises: feeds 1 and 3 are stored, three logs exist. Test fails today.

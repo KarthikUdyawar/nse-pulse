@@ -14,8 +14,8 @@ Goal: a feed failure, a bad response, or a duplicate never corrupts or stalls co
 | ---- | --------------------------------------------------------------- | ------- |
 | S2-1 | RSS client: configurable retries, 429/5xx retry, no truncation  | Done    |
 | S2-2 | `fetch_feed` paths with mocked HTTP, malformed body is an error | Done    |
-| S2-3 | Failure isolation: rollback on error, one bad feed is isolated  | Next    |
-| S2-4 | In-batch and racing duplicates                                  | Pending |
+| S2-3 | Failure isolation: rollback on error, one bad feed is isolated  | Done    |
+| S2-4 | In-batch and racing duplicates                                  | Next    |
 | S2-5 | SQLite WAL and busy timeout                                     | Pending |
 | S2-6 | Explicit CORS origins                                           | Pending |
 | S2-7 | Verified NSE feed URLs (needs owner)                            | Blocked |
