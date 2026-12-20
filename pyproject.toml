@@ -54,6 +54,5 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff.lint.per-file-ignores]
 "app/api/routes/*.py" = ["B008"]
-"app/services/news_service.py" = ["SIM102"]
 "app/services/insight_service.py" = ["B023"]
 "app/ai/prompts.py" = ["E501"]

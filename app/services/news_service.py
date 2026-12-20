@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.collectors.normalizer import canonicalize_url, normalize_title
@@ -97,7 +98,15 @@ class NewsService:
                     first_seen_at=datetime.now(UTC),
                     processing_status="pending",
                 )
-                self.session.add(article)
+                # Flush inside a savepoint so later entries see this row, and a unique
+                # violation from a racing writer only rolls back this one article.
+                try:
+                    with self.session.begin_nested():
+                        self.session.add(article)
+                        self.session.flush()
+                except IntegrityError:
+                    duplicates += 1
+                    continue
                 inserted += 1
 
             log.articles_inserted = inserted

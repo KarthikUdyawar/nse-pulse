@@ -45,7 +45,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 - T1: after a failed commit in `fetch_feed`, the session is usable (roll back in the handler). Test fails today.
 - T2: `fetch_all_enabled` with three feeds where feed 2 raises: feeds 1 and 3 are stored, three logs exist. Test fails today.
 
-### S2-4: In-batch and racing duplicates
+### S2-4: In-batch and racing duplicates (done)
 
 - T1: same GUID twice in one feed gives one row, one duplicate, status `success`. Fails today.
 - T2: same link, no GUID, twice in one feed gives one row.

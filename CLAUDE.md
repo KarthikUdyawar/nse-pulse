@@ -39,4 +39,4 @@ make typecheck      # mypy app
 
 ## Status
 
-Tests: 18 passing. Lint: clean, with per-file ignores for `SIM102` and `B023` until their fixes land (see `docs/ARCHITECTURE.md`, Known gaps). Current sprint plan: `docs/SPRINT_2.md`.
+Tests: 38 passing. Lint: clean, with a per-file ignore for `B023` until its fix lands (see `docs/ARCHITECTURE.md`, Known gaps). Current sprint plan: `docs/SPRINT_2.md`.
