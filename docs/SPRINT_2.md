@@ -53,7 +53,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 - T4: flush each article inside `begin_nested()`. On `IntegrityError`, count a duplicate and continue.
 - T5: remove the `SIM102` per-file ignore if lint passes without it (D-022).
 
-### S2-5: SQLite WAL and busy timeout
+### S2-5: SQLite WAL and busy timeout (done)
 
 - T1: on a file database, `PRAGMA journal_mode` is `wal` and `PRAGMA busy_timeout` is set.
 - T2: two sessions on one file: one writes while the other reads without error.

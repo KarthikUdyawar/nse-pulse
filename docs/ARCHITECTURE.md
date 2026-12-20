@@ -85,7 +85,6 @@ Tables in `app/models/models.py`:
 - **Schema changes:** `init_db` uses `create_all`, which does not alter existing tables. No migration tool yet (D-026).
 - **CORS:** `app/main.py` allows all origins. Sprint 2, S2-6.
 - **SSRF:** feed URLs are not validated. PRD §9.3 requires blocking private and internal addresses. Needed once `POST /feeds` exists.
-- **SQLite concurrency:** WAL mode and busy timeout are not set. Three writers share one file. Sprint 2, S2-5.
 - **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
 - **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.
 - **Feed URLs:** placeholder until verified against NSE terms. Sprint 2, S2-7.
