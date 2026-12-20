@@ -23,7 +23,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 
 ## Items
 
-### S2-1: RSS client retry and size policy
+### S2-1: RSS client retry and size policy (done)
 
 - T1: `RSSClient` accepts a transport and a zero backoff for tests. Test: a mock transport counts calls.
 - T2: attempts come from `settings.rss_max_retries`. Test: setting 2 gives 2 calls on repeated 503.
