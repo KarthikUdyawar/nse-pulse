@@ -20,7 +20,7 @@ Goal: a feed failure, a bad response, or a duplicate never corrupts or stalls co
 | S2-6 | Explicit CORS origins                                           | Done    |
 | S2-7 | Verified NSE feed URLs (needs owner)                            | Blocked |
 
-Push gate before the branch is pushed: `make quality`, env-file check, compose smoke test, Dockerfile hardening, minimal CI.
+Push gate before the branch is pushed: `make check`, env-file check, compose smoke test (needs Docker on the laptop), Dockerfile hardening, minimal CI. Done in code; compose smoke test and first CI run still to confirm.
 
 Out of scope (next): AI worker claim atomicity and stale-job recovery (D-030).
 

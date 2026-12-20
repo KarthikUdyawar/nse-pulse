@@ -13,6 +13,7 @@ make worker-ai      # AI worker (needs Ollama)
 make dashboard      # Streamlit on :8501
 make test           # pytest
 make lint           # ruff check app tests scripts
+make check          # verify only: lint, format, mypy, markdown, tests (CI runs this)
 make typecheck      # mypy app
 ```
 

@@ -87,5 +87,4 @@ Tables in `app/models/models.py`:
 - **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
 - **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.
 - **Feed URLs:** placeholder until verified against NSE terms. Sprint 2, S2-7.
-- **Deployment:** Dockerfile runs as root, installs unpinned packages instead of using `uv.lock`, and has no `HEALTHCHECK`. No CI. See the push gate in `docs/SPRINT_2.md`.
 - **Ollama:** the AI worker catches cycle errors and logs them. Retry and availability handling are unverified. Collection is a separate process, so it does not depend on Ollama.

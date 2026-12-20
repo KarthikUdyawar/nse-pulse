@@ -215,3 +215,31 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 - **Source:** Owner decision, Sprint 2 planning
 - **Decision:** Sprint 2 covers the collector path. AI worker claim atomicity and stale-job recovery move to the next sprint.
 - **Consequence:** D-010 stays unmet in code until then. Run one AI worker only. An outside review proposed a wider Sprint 2 that included the AI worker, analytics, and API security. This decision narrows it.
+
+## D-031: CI runs verify-only checks
+
+- **Status:** Accepted
+- **Source:** Sprint 2 push gate
+- **Decision:** CI runs `make check`, which lints, checks format, runs mypy, checks markdown, and runs tests without editing files. `make quality` (which fixes) is for local use.
+- **Consequence:** A formatting or lint problem fails CI instead of being fixed silently.
+
+## D-032: No HEALTHCHECK in the image
+
+- **Status:** Accepted
+- **Source:** Sprint 2 push gate
+- **Decision:** The Dockerfile has no `HEALTHCHECK`. Compose defines the API health check.
+- **Consequence:** Workers and the dashboard are not marked unhealthy, since they do not serve port 8000. This deviates from the sprint doc's Dockerfile item.
+
+## D-033: Docker image is pinned and non-root
+
+- **Status:** Accepted
+- **Source:** Sprint 2 push gate
+- **Decision:** uv is pinned to 0.11.32. Dependencies install from `uv.lock` with `uv sync --frozen --no-dev`. The app runs as uid 1000 (`app`). `/app/data` is the only writable path.
+- **Consequence:** The data volume must be writable by uid 1000 on the host. Check with `id -u` on Linux.
+
+## D-034: Compose ports bind to localhost, configurable
+
+- **Status:** Accepted
+- **Source:** Sprint 2 push gate ("safe local Docker exposure", S2-6)
+- **Decision:** API and dashboard ports publish on `127.0.0.1` only. `API_HOST_PORT` (default 8000) and `DASHBOARD_HOST_PORT` (default 8501) can be overridden.
+- **Consequence:** Services outside the laptop cannot reach them. Set `API_HOST_PORT` when another local service holds 8000.

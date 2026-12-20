@@ -96,8 +96,8 @@ Checked by command, not test-first. Do these before pushing the branch.
 - `make quality` exits 0.
 - `git ls-files | grep -E '(^|/)\.env'` prints only `.env.example`.
 - `docker compose up --build` starts all four services and `/health` returns healthy.
-- Dockerfile: non-root user, `uv sync --frozen`, `HEALTHCHECK`. Chore, one commit. Move to its own sprint if compose fails.
-- Minimal CI running `make quality`. Chore, one commit.
+- Dockerfile: non-root user, `uv sync --frozen --no-dev`, pinned uv. Done. No `HEALTHCHECK` in the image: compose already checks the API, and an image check would mark workers and dashboard unhealthy.
+- Minimal CI running `make check` (verify only, no fixes). Done: `.github/workflows/ci.yml`.
 
 ## Flagged: too big or unclear
 

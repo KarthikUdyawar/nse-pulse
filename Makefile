@@ -1,4 +1,4 @@
-.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down format-md format-md-check fix quality
+.PHONY: install seed start api worker-rss worker-ai dashboard test lint typecheck docker-up docker-down format-md format-md-check fix check quality
 
 install:
 	uv sync
@@ -49,6 +49,15 @@ format-md:
 
 format-md-check:
 	npx --yes prettier@3 --check "**/*.md" --prose-wrap preserve
+
+# Verify only, never edits files. This is what CI runs.
+check:
+	uv run ruff check app tests scripts
+	uv run ruff format --check app tests scripts
+	uv run mypy app
+	npx --yes prettier@3 --check "**/*.md" --prose-wrap preserve
+	uv run pytest -q
+	@echo "check: all checks passed"
 
 # Auto-fix code, then verify everything. Stops at the first failure.
 fix:
