@@ -24,7 +24,7 @@ make typecheck      # mypy app
 - `app/ai/`: Ollama client, prompts, output schemas.
 - `app/workers/`: long-running processes.
 - `app/models/`: SQLAlchemy models. `app/schemas/`: Pydantic API schemas.
-- `docs/`: PRD, TODO, ROADMAP, DECISIONS, UI_UX_DESIGN, USER_FLOW. Architecture is in `docs/ARCHITECTURE.md`.
+- `docs/`: PRD, TODO, ROADMAP, SPRINT_2, DECISIONS, UI_UX_DESIGN, USER_FLOW. Architecture is in `docs/ARCHITECTURE.md`.
 
 ## Rules
 
@@ -39,4 +39,4 @@ make typecheck      # mypy app
 
 ## Status
 
-Tests: 12 passing. Lint: 2 known issues (see `docs/ARCHITECTURE.md`, Known gaps).
+Tests: 18 passing. Lint: clean, with per-file ignores for `SIM102` and `B023` until their fixes land (see `docs/ARCHITECTURE.md`, Known gaps). Current sprint plan: `docs/SPRINT_2.md`.

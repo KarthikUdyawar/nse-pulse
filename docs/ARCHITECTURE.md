@@ -1,6 +1,6 @@
 # NSE Pulse: Architecture
 
-Describes the code at commit `cdd50b5`. Items marked **unverified** have not been read in detail yet.
+Describes the code at commit `14ec084`. Items marked **unverified** have not been read in detail yet.
 
 ## Processes
 
@@ -80,12 +80,18 @@ Tables in `app/models/models.py`:
 
 ## Known gaps
 
-- **Dedupe cost:** `is_duplicate` runs up to three queries per entry, and the title fallback scans a full day. Fine for small feeds, slow for large ones. Title fallback boundary is being fixed (sprint item 3).
-- **Lint and types:** `news_service.py` has a `SIM102` nested-if pending in sprint item 3. `insight_service.py` has a `B023` loop-closure bug (`trending_companies`), tracked in `docs/TODO.md`.
-- **CORS:** `app/main.py` allows all origins. Review before exposing the API beyond localhost.
+- **Dedupe cost:** `is_duplicate` runs up to three queries per entry, and the title fallback scans a full day. Fine for small feeds, slow for large ones. The title fallback uses a half-open UTC day window.
+- **In-batch duplicates:** the session has `autoflush=False`, so `is_duplicate` cannot see articles added earlier in the same feed. The same GUID twice raises `IntegrityError` on commit. Reproduced. Sprint 2, S2-4.
+- **Failed commit poisons the session:** the `fetch_feed` error handler does not roll back. `run_collection` shares one session per cycle, so later feeds fail too. Reproduced. Sprint 2, S2-3.
+- **RSS client:** `rss_max_retries` is ignored (hardcoded 3). 429 and 5xx are not retried. A body over 10 MB is silently truncated. Sprint 2, S2-1.
+- **Malformed body:** `parse_feed` never raises, so an HTML or garbage 200 response is logged as `success` with 0 entries. Sprint 2, S2-2.
+- **Lint:** `news_service.py` keeps a `SIM102` per-file ignore until S2-4. `insight_service.py` has a `B023` loop-closure bug (`trending_companies`), tracked in `docs/TODO.md`.
+- **Schema changes:** `init_db` uses `create_all`, which does not alter existing tables. No migration tool yet (D-026).
+- **CORS:** `app/main.py` allows all origins. Sprint 2, S2-6.
 - **SSRF:** feed URLs are not validated. PRD §9.3 requires blocking private and internal addresses. Needed once `POST /feeds` exists.
-- **SQLite concurrency:** WAL mode is not enabled. Three writers share one file.
+- **SQLite concurrency:** WAL mode and busy timeout are not set. Three writers share one file. Sprint 2, S2-5.
 - **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
 - **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.
-- **Feed URLs:** placeholder until verified against NSE terms.
+- **Feed URLs:** placeholder until verified against NSE terms. Sprint 2, S2-7.
+- **Deployment:** Dockerfile runs as root, installs unpinned packages instead of using `uv.lock`, and has no `HEALTHCHECK`. No CI. See the push gate in `docs/SPRINT_2.md`.
 - **Ollama:** the AI worker catches cycle errors and logs them. Retry and availability handling are unverified. Collection is a separate process, so it does not depend on Ollama.

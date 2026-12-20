@@ -148,7 +148,7 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 
 ## D-021: Strict mypy scope narrowed for now
 
-- **Status:** Deferred
+- **Status:** Superseded by D-025
 - **Source:** Sprint 1 decision (Q1)
 - **Decision:** Strict mypy covers `services` and `collectors`. `dashboard` and `api/routes` are excluded, with a TODO.
 - **Consequence:** Those modules can regress on types until their sprint. Revisit when the dashboard is built.
@@ -180,3 +180,38 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 - **Source:** Owner decision, Sprint 1
 - **Decision:** Data crossing a module boundary uses a Pydantic model (API and AI output) or a dataclass (internal). `dict[...]` and `Any` are not used in `app/`. JSON database columns are typed as `list[str]` or a model.
 - **Consequence:** Strict mypy covers all of `app/`, including routes and dashboard (supersedes the scope narrowing in D-021). Refactor runs as its own sprint item after item 4, one module per commit.
+
+## D-026: No schema change this sprint
+
+- **Status:** Accepted
+- **Source:** Sprint 2 planning
+- **Decision:** `guid` already has a database unique constraint (`uq_article_guid`). `link` and title-plus-day stay application-level checks. No unique constraint on `link` yet.
+- **Consequence:** `init_db` uses `create_all`, which does not alter existing tables, and there is no migration tool. NSE links may repeat across announcements. Revisit with real feed data and a migration decision. A race on `link` is accepted: the RSS worker runs one cycle at a time (D-005).
+
+## D-027: RSS client retry and size policy
+
+- **Status:** Accepted
+- **Source:** Sprint 2 planning; PRD FR-02
+- **Decision:** Attempts come from `rss_max_retries`. Timeouts, network errors, 429, and 5xx are retried with exponential backoff. Other 4xx fail at once. A body over 10 MB raises `FeedTooLargeError`. It is never truncated.
+- **Consequence:** A truncated document is never treated as a complete feed. `Retry-After` is ignored for now.
+
+## D-028: SQLite WAL and busy timeout
+
+- **Status:** Accepted
+- **Source:** Sprint 2 planning; closes the D-002 TODO
+- **Decision:** On file-backed SQLite, set `journal_mode=WAL` and a `busy_timeout` in the connection listener in `app/core/database.py`.
+- **Consequence:** Three writers share one file with fewer "database is locked" errors. Does not make AI job claiming atomic (D-010).
+
+## D-029: Explicit CORS origins
+
+- **Status:** Accepted
+- **Source:** Sprint 2 planning
+- **Decision:** `cors_origins` setting, default `http://localhost:8501`. Allowed methods `GET, POST, PATCH`. Allowed header `Content-Type`.
+- **Consequence:** The Streamlit dashboard calls the API from the server side, so it is not affected. A browser client on another origin must be added to the setting.
+
+## D-030: Sprint 2 is ingestion only
+
+- **Status:** Accepted
+- **Source:** Owner decision, Sprint 2 planning
+- **Decision:** Sprint 2 covers the collector path. AI worker claim atomicity and stale-job recovery move to the next sprint.
+- **Consequence:** D-010 stays unmet in code until then. Run one AI worker only. An outside review proposed a wider Sprint 2 that included the AI worker, analytics, and API security. This decision narrows it.
