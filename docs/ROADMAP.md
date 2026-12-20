@@ -17,7 +17,7 @@ Goal: a feed failure, a bad response, or a duplicate never corrupts or stalls co
 | S2-3 | Failure isolation: rollback on error, one bad feed is isolated  | Done    |
 | S2-4 | In-batch and racing duplicates                                  | Done    |
 | S2-5 | SQLite WAL and busy timeout                                     | Done    |
-| S2-6 | Explicit CORS origins                                           | Next    |
+| S2-6 | Explicit CORS origins                                           | Done    |
 | S2-7 | Verified NSE feed URLs (needs owner)                            | Blocked |
 
 Push gate before the branch is pushed: `make quality`, env-file check, compose smoke test, Dockerfile hardening, minimal CI.

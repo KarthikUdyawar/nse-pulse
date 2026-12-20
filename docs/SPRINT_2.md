@@ -59,7 +59,7 @@ Found by reading the code at `14ec084`. Two were reproduced.
 - T2: two sessions on one file: one writes while the other reads without error.
 - T3: set both pragmas in the existing `connect` listener. Skip for in-memory URLs.
 
-### S2-6: Explicit CORS origins
+### S2-6: Explicit CORS origins (done)
 
 - T1: add `cors_origins` setting, default `http://localhost:8501`, comma-separated in `.env.example`.
 - T2: preflight from an allowed origin gets `access-control-allow-origin`. From another origin it does not.

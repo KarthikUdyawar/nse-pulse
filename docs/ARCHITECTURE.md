@@ -83,7 +83,6 @@ Tables in `app/models/models.py`:
 - **Dedupe cost:** `is_duplicate` runs up to three queries per entry, and the title fallback scans a full day. Fine for small feeds, slow for large ones. The title fallback uses a half-open UTC day window.
 - **Lint:** `insight_service.py` has a `B023` loop-closure bug (`trending_companies`), tracked in `docs/TODO.md`.
 - **Schema changes:** `init_db` uses `create_all`, which does not alter existing tables. No migration tool yet (D-026).
-- **CORS:** `app/main.py` allows all origins. Sprint 2, S2-6.
 - **SSRF:** feed URLs are not validated. PRD §9.3 requires blocking private and internal addresses. Needed once `POST /feeds` exists.
 - **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
 - **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.

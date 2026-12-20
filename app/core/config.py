@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     dashboard_port: int = 8501
     api_port: int = 8000
 
+    # Comma-separated browser origins allowed to call the API.
+    cors_origins: str = "http://localhost:8501"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
 
 @lru_cache
 def get_settings() -> Settings:
