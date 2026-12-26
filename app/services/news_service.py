@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.collectors.normalizer import canonicalize_url, normalize_title
@@ -74,6 +75,8 @@ class NewsService:
 
             parsed = parse_feed(content)
             entries = parsed.entries or []
+            if not entries and (parsed.bozo or not parsed.get("version")):
+                raise ValueError(f"not a readable feed: {parsed.get('bozo_exception')}")
             log.articles_found = len(entries)
             inserted = 0
             duplicates = 0
@@ -95,7 +98,15 @@ class NewsService:
                     first_seen_at=datetime.now(UTC),
                     processing_status="pending",
                 )
-                self.session.add(article)
+                # Flush inside a savepoint so later entries see this row, and a unique
+                # violation from a racing writer only rolls back this one article.
+                try:
+                    with self.session.begin_nested():
+                        self.session.add(article)
+                        self.session.flush()
+                except IntegrityError:
+                    duplicates += 1
+                    continue
                 inserted += 1
 
             log.articles_inserted = inserted
@@ -117,7 +128,11 @@ class NewsService:
                 duplicates,
             )
         except Exception as e:
+            # A failed flush leaves the session unusable until rolled back. The log row
+            # from this attempt is rolled back too, so re-add it and record the error.
+            self.session.rollback()
             logger.exception("Failed to fetch feed %s", feed.name)
+            self.session.add(log)
             log.status = "error"
             log.error_message = str(e)[:2000]
             log.completed_at = datetime.now(UTC)

@@ -1,23 +1,28 @@
 # NSE Pulse: Roadmap
 
-Status is based on the code at commit `11d3aeb`. "Partial" means the code exists but has known gaps listed in `docs/ARCHITECTURE.md`. Dates are not set; sprints are ordered, not timed.
+Status is based on the code at commit `6243d34`, plus the uncommitted Sprint 2 changes. "Partial" means the code exists but has known gaps listed in `docs/ARCHITECTURE.md`. Dates are not set; sprints are ordered, not timed.
 
-## Current sprint: Collector path correct and tested
+## Sprint 1: Foundation and docs (done)
 
-Goal: fetch, parse, dedupe, and store RSS announcements correctly, with tests. Repo clean enough to push.
+Lint and config cleanup, parser timestamps, dedupe day window, D-025 typing refactor, `make quality` gate, and the docs set. 18 tests passing.
 
-| #   | Item                                               | Status           |
-| --- | -------------------------------------------------- | ---------------- |
-| 1   | Lint and config cleanup                            | Done (`4bb0de7`) |
-| 2   | Parser timestamp (mypy fix, timestamp tests)       | Done (`cdd50b5`) |
-| 3   | Dedupe title-fallback boundary (test first)        | Next             |
-| 4   | `fetch_feed` tests with mocked HTTP                | Pending          |
-| 5   | Feed-failure isolation test                        | Pending          |
-| 6   | Bounded response size (stream, not full read)      | Pending          |
-| 7   | Mypy green for `app/services` and `app/collectors` | Partial          |
-| 8   | Repo hygiene                                       | Mostly done      |
+## Current sprint (Sprint 2): Reliable ingestion
 
-Docs (`CLAUDE.md`, `docs/ARCHITECTURE.md`) are done as the sprint's first deliverable.
+Goal: a feed failure, a bad response, or a duplicate never corrupts or stalls collection, and tests prove it. Plan, tasks, and order are in `docs/SPRINT_2.md`.
+
+| #    | Item                                                            | Status  |
+| ---- | --------------------------------------------------------------- | ------- |
+| S2-1 | RSS client: configurable retries, 429/5xx retry, no truncation  | Done    |
+| S2-2 | `fetch_feed` paths with mocked HTTP, malformed body is an error | Done    |
+| S2-3 | Failure isolation: rollback on error, one bad feed is isolated  | Done    |
+| S2-4 | In-batch and racing duplicates                                  | Done    |
+| S2-5 | SQLite WAL and busy timeout                                     | Done    |
+| S2-6 | Explicit CORS origins                                           | Done    |
+| S2-7 | Verified NSE feed URLs (needs owner)                            | Blocked |
+
+Push gate before the branch is pushed: `make check`, env-file check, compose smoke test (needs Docker on the laptop), Dockerfile hardening, minimal CI. Done on laptop: `make check` and the compose smoke test. First CI run still to confirm after push.
+
+Out of scope (next): AI worker claim atomicity and stale-job recovery (D-030).
 
 ## Backlog by PRD slice
 

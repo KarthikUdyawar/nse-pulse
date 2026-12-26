@@ -13,26 +13,33 @@ class Base(DeclarativeBase):
     pass
 
 
-def _get_engine() -> Engine:
-    settings = get_settings()
-    connect_args = (
-        {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-    )
-    engine = create_engine(
-        settings.database_url,
-        connect_args=connect_args,
-        echo=False,
-    )
+SQLITE_BUSY_TIMEOUT_MS = 5000
+_IN_MEMORY_URLS = ("sqlite://", "sqlite:///:memory:")
 
-    if settings.database_url.startswith("sqlite"):
+
+def make_engine(url: str) -> Engine:
+    """Build an engine. SQLite file databases get WAL, a busy timeout and foreign keys."""
+    is_sqlite = url.startswith("sqlite")
+    connect_args = {"check_same_thread": False} if is_sqlite else {}
+    engine = create_engine(url, connect_args=connect_args, echo=False)
+
+    if is_sqlite:
 
         @event.listens_for(engine, "connect")
-        def set_sqlite_pragma(dbapi_connection, connection_record):  # type: ignore[no-untyped-def]
+        def set_sqlite_pragmas(dbapi_connection, connection_record):  # type: ignore[no-untyped-def]
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute(f"PRAGMA busy_timeout={SQLITE_BUSY_TIMEOUT_MS}")
+            if url not in _IN_MEMORY_URLS:
+                # Readers do not block the writer, and the writer does not block readers.
+                cursor.execute("PRAGMA journal_mode=WAL")
             cursor.close()
 
     return engine
+
+
+def _get_engine() -> Engine:
+    return make_engine(get_settings().database_url)
 
 
 engine = _get_engine()

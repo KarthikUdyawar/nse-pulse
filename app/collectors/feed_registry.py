@@ -1,8 +1,8 @@
 """Default NSE RSS feed registry.
 
 Source: publicly listed NSE RSS endpoints (nsearchives.nseindia.com).
-Verify current terms of use at https://www.nseindia.com/static/rss-feed before
-enabling high-frequency automated collection.
+All feeds ship disabled. Automated collection needs NSE's written permission
+(see docs/DECISIONS.md). Enable a feed only after that permission is confirmed.
 """
 
 from __future__ import annotations
@@ -12,37 +12,37 @@ DEFAULT_FEEDS = [
         "name": "NSE Corporate Announcements",
         "url": "https://nsearchives.nseindia.com/content/RSS/Online_announcements.xml",
         "category": "announcements",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Board Meetings",
         "url": "https://nsearchives.nseindia.com/content/RSS/Board_Meetings.xml",
         "category": "board_meetings",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Corporate Actions",
         "url": "https://nsearchives.nseindia.com/content/RSS/Corporate_action.xml",
         "category": "corporate_actions",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Financial Results",
         "url": "https://nsearchives.nseindia.com/content/RSS/Financial_Results.xml",
         "category": "financial_results",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Shareholding Pattern",
         "url": "https://nsearchives.nseindia.com/content/RSS/Shareholding_Pattern.xml",
         "category": "shareholding",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Circulars",
         "url": "https://nsearchives.nseindia.com/content/RSS/Circulars.xml",
         "category": "circulars",
-        "enabled": True,
+        "enabled": False,
     },
     {
         "name": "NSE Daily Buyback",
