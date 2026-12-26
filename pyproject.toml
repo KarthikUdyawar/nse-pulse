@@ -4,7 +4,7 @@ requires = [ "hatchling" ]
 
 [project]
 name = "nse-pulse"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first Market News Intelligence Platform for NSE announcements"
 readme = "README.md"
 requires-python = ">=3.12"
