@@ -1,0 +1,11 @@
+# Extends gitleaks default rules. Only the allowlist below is ours.
+title = "nse-pulse gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "make sonar-report passes SONAR_TOKEN as a shell variable, not a literal secret"
+paths = ['''^Makefile$''']
+regexTarget = "line"
+regexes = ['''-u "\$\$SONAR_TOKEN:"''']

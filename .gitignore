@@ -16,3 +16,5 @@ data/*.db-*
 *.log
 .DS_Store
 backup/
+.coverage
+coverage.xml

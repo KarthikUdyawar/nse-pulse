@@ -4,7 +4,9 @@
 
 Scope is the collector path only (RSS client, `NewsService`, SQLite settings). AI worker recovery is out of scope (see D-030). Every item starts with a failing test (D-015). Tests use `httpx.MockTransport` and a temp SQLite database, never live NSE.
 
-Baseline: `main` at `14ec084`, 18 tests passing, ruff clean, `.env` untracked (only `.env.example`).
+**Status (2026-12-26):** S2-1 to S2-6 done. Push gate done. 84 tests pass, coverage 91.5% (gate 80%), measured on laptop. S2-7 blocked on NSE written permission. README pass done in sandbox.
+
+Baseline at sprint start (historical): `main` at `14ec084`, 18 tests passing, ruff clean, `.env` untracked (only `.env.example`).
 
 ## Baseline gaps (repo-devsecops)
 
@@ -93,11 +95,11 @@ Why this order: S2-1 adds the injectable transport that S2-2 uses. S2-2 pins cur
 
 Checked by command, not test-first. Do these before pushing the branch.
 
-- `make quality` exits 0.
+- `make check` exits 0 (pre-commit hooks, then pytest with the 80% coverage gate). Done on laptop.
 - `git ls-files | grep -E '(^|/)\.env'` prints only `.env.example`.
 - `docker compose up --build` starts all four services and `/health` returns healthy.
 - Dockerfile: non-root user, `uv sync --frozen --no-dev`, pinned uv. Done. No `HEALTHCHECK` in the image: compose already checks the API, and an image check would mark workers and dashboard unhealthy.
-- Minimal CI running `make check` (verify only, no fixes). Done: `.github/workflows/ci.yml`.
+- Minimal CI running `make check` and `make audit`. Done: `.github/workflows/ci.yml`. Note: `make check` now runs pre-commit, which can rewrite files and fail the run (D-037). D-031 is superseded in practice; status change pending owner confirmation.
 
 ## Flagged: too big or unclear
 

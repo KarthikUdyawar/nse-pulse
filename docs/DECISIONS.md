@@ -243,3 +243,10 @@ Status values: `Accepted`, `Deferred`, `Superseded`.
 - **Source:** Sprint 2 push gate ("safe local Docker exposure", S2-6)
 - **Decision:** API and dashboard ports publish on `127.0.0.1` only. `API_HOST_PORT` (default 8000) and `DASHBOARD_HOST_PORT` (default 8501) can be overridden.
 - **Consequence:** Services outside the laptop cannot reach them. Set `API_HOST_PORT` when another local service holds 8000.
+
+## D-035: Dependency audit gate with a dated ignore
+
+- **Status:** Accepted
+- **Source:** Sprint 2 DevSecOps (push gate); `pip-audit` on `uv.lock`
+- **Decision:** `make audit` runs `pip-audit` on locked runtime deps and is run in CI. `CVE-2026-137940` (Pillow 13.0.0, via streamlit) is ignored until 2027-01-01 because no fixed version is published and no app code imports PIL. Secret scanning runs in CI with gitleaks. Actions are pinned to tags until SHAs can be verified.
+- **Consequence:** The ignore is narrow: only that one ID. Re-check it when Sprint 3 starts. A new CVE fails the gate.

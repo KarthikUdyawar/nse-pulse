@@ -26,7 +26,7 @@ Steps:
 3. Wait one poll interval (default 15 min) for the first announcements.
 4. Without Ollama, the overview still shows announcements, with AI fields marked unavailable.
 
-**Gap:** feed URLs are placeholders until verified (see ROADMAP). A first run may show no data.
+**Gap:** every default feed ships disabled, and the URLs are placeholders until verified (see ROADMAP, D-036). A first run shows no data until a feed is enabled.
 
 ## Flow 2: Daily check (Market Overview)
 

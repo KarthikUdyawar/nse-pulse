@@ -1,6 +1,6 @@
 # NSE Pulse: Architecture
 
-Describes the code at commit `14ec084`. Items marked **unverified** have not been read in detail yet.
+Describes the code at commit `6243d34`, plus the uncommitted Sprint 2 changes. Items marked **unverified** have not been read in detail yet.
 
 ## Processes
 
@@ -31,7 +31,7 @@ flowchart LR
 
 | Module                            | Responsibility                                                                                                                   |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `app/collectors/feed_registry.py` | Default feed list (`DEFAULT_FEEDS`). URLs are **unverified** against NSE terms.                                                  |
+| `app/collectors/feed_registry.py` | Default feed list (`DEFAULT_FEEDS`). Every feed ships `enabled=False` (D-036). URLs are **unverified** against NSE terms (S2-7). |
 | `app/collectors/rss_client.py`    | HTTP fetch with timeouts, conditional GET, and up to 3 attempts on network errors. Reads the full body, then truncates to 10 MB. |
 | `app/collectors/parser.py`        | Parses RSS/Atom with feedparser. Converts timestamps to UTC.                                                                     |
 | `app/collectors/normalizer.py`    | `canonicalize_url` and `normalize_title` for duplicate checks.                                                                   |
@@ -86,5 +86,5 @@ Tables in `app/models/models.py`:
 - **SSRF:** feed URLs are not validated. PRD §9.3 requires blocking private and internal addresses. Needed once `POST /feeds` exists.
 - **Claim atomicity (AI worker):** `with_for_update(skip_locked=True)` is ignored by SQLite. Safe only while one AI worker runs. PRD §8 requires atomic claiming.
 - **Stale jobs:** articles left in `processing` after a crash are never reset to `pending`. PRD §8 requires recovery after restart.
-- **Feed URLs:** placeholder until verified against NSE terms. Sprint 2, S2-7.
+- **Feed URLs:** placeholders, and every feed ships disabled, until NSE's written permission is confirmed (D-036, S2-7).
 - **Ollama:** the AI worker catches cycle errors and logs them. Retry and availability handling are unverified. Collection is a separate process, so it does not depend on Ollama.

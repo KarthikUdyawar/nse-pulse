@@ -24,7 +24,7 @@ Status: **Proposed.** No dashboard pages are built yet (`app/dashboard/pages/` i
 | Color        | Reserve red and green for sentiment only. Never use them for price direction.                     |
 | Category     | Text label only. Same category, same label everywhere.                                            |
 | Symbols      | NSE symbol in monospace. Company name next to it.                                                 |
-| Timestamps   | Show in IST (user timezone is Asia/Kolkata), stored in UTC. Include the zone in the label.        |
+| Timestamps   | Show in Indian Standard Time (Asia/Kolkata), stored in UTC. Include the zone in the label.        |
 | Empty states | Say why it's empty and what to do next.                                                           |
 
 ## Shared components (planned)

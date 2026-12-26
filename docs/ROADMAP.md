@@ -1,6 +1,6 @@
 # NSE Pulse: Roadmap
 
-Status is based on the code at commit `14ec084`. "Partial" means the code exists but has known gaps listed in `docs/ARCHITECTURE.md`. Dates are not set; sprints are ordered, not timed.
+Status is based on the code at commit `6243d34`, plus the uncommitted Sprint 2 changes. "Partial" means the code exists but has known gaps listed in `docs/ARCHITECTURE.md`. Dates are not set; sprints are ordered, not timed.
 
 ## Sprint 1: Foundation and docs (done)
 
@@ -20,7 +20,7 @@ Goal: a feed failure, a bad response, or a duplicate never corrupts or stalls co
 | S2-6 | Explicit CORS origins                                           | Done    |
 | S2-7 | Verified NSE feed URLs (needs owner)                            | Blocked |
 
-Push gate before the branch is pushed: `make check`, env-file check, compose smoke test (needs Docker on the laptop), Dockerfile hardening, minimal CI. Done in code; compose smoke test and first CI run still to confirm.
+Push gate before the branch is pushed: `make check`, env-file check, compose smoke test (needs Docker on the laptop), Dockerfile hardening, minimal CI. Done on laptop: `make check` and the compose smoke test. First CI run still to confirm after push.
 
 Out of scope (next): AI worker claim atomicity and stale-job recovery (D-030).
 
